@@ -1,0 +1,2 @@
+v2.7.1 | https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-2.7.1.tar.gz | sha256:d85ce7c79f57ecd765aaa1b9e7007cb875e6fde9f6d331df799bce73d513ce87
+v3.2.1 | https://github.com/doitsujin/dxvk/releases/download/v3.2.1/dxvk-3.2.1.tar.gz | sha256:18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c

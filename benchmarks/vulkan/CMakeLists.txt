@@ -1,0 +1,5 @@
+find_package(Vulkan REQUIRED)
+add_executable(vk_bench vk_bench.c)
+target_link_libraries(vk_bench PRIVATE Vulkan::Vulkan m)
+target_compile_options(vk_bench PRIVATE -Wall -Wextra -Werror -O2)
+install(TARGETS vk_bench RUNTIME DESTINATION bin)

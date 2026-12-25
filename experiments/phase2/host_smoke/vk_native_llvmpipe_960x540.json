@@ -1,0 +1,20 @@
+{
+  "test": "vulkan_native_offscreen",
+  "width": 960,
+  "height": 540,
+  "passes": 4,
+  "frames": 60,
+  "elapsed_s": 0.038,
+  "avg_fps": 1596.45,
+  "low_1pct_fps": 243.35,
+  "avg_frame_ms": 0.626,
+  "p95_frame_ms": 1.124,
+  "p99_frame_ms": 1.661,
+  "adapter_name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "vendor_id": "0x10005",
+  "device_id": "0x0000",
+  "is_amd": false,
+  "is_software_renderer": true,
+  "api_version": "1.4.318",
+  "status": "PASS"
+}

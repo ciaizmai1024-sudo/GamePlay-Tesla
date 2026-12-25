@@ -1,0 +1,20 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://cn.archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true; \
+    apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    gcc \
+    g++ \
+    make \
+    cmake \
+    pkg-config \
+    gcc-mingw-w64-x86-64 \
+    g++-mingw-w64-x86-64 \
+    gcc-mingw-w64-i686 \
+    g++-mingw-w64-i686 \
+    binutils-mingw-w64-x86-64 \
+    binutils-mingw-w64-i686 \
+    libvulkan-dev \
+    libx11-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
