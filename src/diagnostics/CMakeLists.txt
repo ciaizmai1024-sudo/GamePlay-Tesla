@@ -1,0 +1,5 @@
+add_executable(gameplay-diag gameplay_diag.c)
+target_include_directories(gameplay-diag PRIVATE "${CMAKE_SOURCE_DIR}/src/common")
+target_link_libraries(gameplay-diag PRIVATE dl m)
+target_compile_options(gameplay-diag PRIVATE -Wall -Wextra -Werror -O2)
+install(TARGETS gameplay-diag RUNTIME DESTINATION bin)

@@ -1,0 +1,423 @@
+{
+  "schema": "gameplay-tesla.diag.v1",
+  "tool_version": "0.1.0",
+  "timestamp_utc": "2026-12-25T08:10:30Z",
+  "read_only_mode": true,
+  "uid": 1000,
+  "euid": 1000,
+  "cpu": {
+    "vendor": "GenuineIntel",
+    "model": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "physical_cores_reported": 12,
+    "logical_online": 20,
+    "logical_configured": 20,
+    "features": {
+      "sse4_1": true,
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "aes": true,
+      "bmi1": true,
+      "bmi2": true,
+      "popcnt": true,
+      "sse4a": false,
+      "abm": true,
+      "fxsr": true,
+      "xsave": true,
+      "rdtscp": true
+    }
+  },
+  "memory": {
+    "total_bytes": 67223666688,
+    "total_gib": 62.607,
+    "available_bytes": 8864321536,
+    "available_gib": 8.256,
+    "free_bytes": 2137718784,
+    "cached_bytes": 6908743680,
+    "swap_total_bytes": 8589930496,
+    "swap_free_bytes": 5302120448
+  },
+  "kernel": {
+    "sysname": "Linux",
+    "release": "6.8.0-142-generic",
+    "version": "#142-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep  2 14:24:27 UTC 2026",
+    "machine": "x86_64",
+    "config_source": "/boot/config-6.8.0-142-generic",
+    "config": {
+      "CONFIG_IA32_EMULATION": "y",
+      "CONFIG_MODIFY_LDT_SYSCALL": "y",
+      "CONFIG_USER_NS": "y",
+      "CONFIG_BINFMT_MISC": "m",
+      "CONFIG_FUSE_FS": "y",
+      "CONFIG_OVERLAY_FS": "m",
+      "CONFIG_X86_16BIT": "y",
+      "CONFIG_X86_ESPFIX64": "y",
+      "CONFIG_FUTEX": "y",
+      "CONFIG_NTSYNC": "unknown",
+      "CONFIG_SECCOMP": "y",
+      "CONFIG_SECURITY_APPARMOR": "y"
+    },
+    "probes": {
+      "modify_ldt_read": {
+        "return_value": 0,
+        "errno": 0,
+        "errno_name": "ok",
+        "syscall_present": true
+      },
+      "dev_ntsync_exists": false,
+      "dev_dri_renderD128": true,
+      "dev_dri_card0": true,
+      "proc_self_ns_user": true,
+      "xpin_sysfs_present": false,
+      "unprivileged_userns_clone": "1",
+      "osrelease": "6.8.0-142-generic",
+      "int80_compat_probe": {
+        "status": "skipped",
+        "note": "pass --probe-int80 to run isolated child probe"
+      }
+    }
+  },
+  "libraries": {
+    "glibc_version": "2.39",
+    "glibc_release": "stable",
+    "libstdcxx_loadable": true,
+    "libstdcxx_max_glibcxx": "GLIBCXX_3.4.33",
+    "radeonsi_dri_path": "/usr/lib/x86_64-linux-gnu/dri/radeonsi_dri.so",
+    "libvulkan_radeon_path": "/usr/lib/x86_64-linux-gnu/libvulkan_radeon.so",
+    "vulkan_icd_files": [
+      "/usr/share/vulkan/icd.d/gfxstream_vk_icd.json",
+      "/usr/share/vulkan/icd.d/intel_icd.json",
+      "/usr/share/vulkan/icd.d/lvp_icd.json",
+      "/usr/share/vulkan/icd.d/radeon_icd.json",
+      "/usr/share/vulkan/icd.d/nvidia_icd.json",
+      "/usr/share/vulkan/icd.d/virtio_icd.json",
+      "/usr/share/vulkan/icd.d/intel_hasvk_icd.json",
+      "/usr/share/vulkan/icd.d/nouveau_icd.json",
+      "/usr/share/vulkan/icd.d/asahi_icd.json"
+    ],
+    "drm_cards": [
+      {
+        "name": "card1",
+        "vendor_id": "0x10de",
+        "device_id": "0x220a",
+        "vram_total_bytes": null,
+        "gtt_total_bytes": null,
+        "gpu_busy_percent": null
+      },
+      {
+        "name": "card0",
+        "vendor_id": "0x10de",
+        "device_id": "0x0f00",
+        "vram_total_bytes": null,
+        "gtt_total_bytes": null,
+        "gpu_busy_percent": null
+      }
+    ]
+  },
+  "x11": {
+    "display_env": null,
+    "libx11_loadable": true,
+    "libxrender_loadable": true,
+    "libxdamage_loadable": true,
+    "connected": false
+  },
+  "opengl": {
+    "libgl_loadable": true,
+    "status": "skipped_no_x11_display"
+  },
+  "vulkan": {
+    "loader_loadable": true,
+    "instance_api_version": "1.3.275",
+    "create_instance_result": 0,
+    "physical_device_count": 2,
+    "physical_devices": [
+      {
+        "name": "NVIDIA GeForce RTX 3080",
+        "device_type": "discrete_gpu",
+        "vendor_id": "0x10de",
+        "device_id": "0x220a",
+        "api_version": "1.4.329",
+        "driver_version_raw": 2497446336,
+        "is_software_renderer": false,
+        "is_amd": false,
+        "driver": {
+          "driver_id": 4,
+          "driver_name": "NVIDIA",
+          "driver_info": "595.112.07",
+          "conformance_version": "1.4.3.3"
+        },
+        "extension_count": 272,
+        "key_extensions": {
+          "VK_KHR_swapchain": true,
+          "VK_KHR_dynamic_rendering": true,
+          "VK_KHR_timeline_semaphore": true,
+          "VK_KHR_synchronization2": true,
+          "VK_KHR_maintenance5": true,
+          "VK_KHR_pipeline_library": true,
+          "VK_EXT_graphics_pipeline_library": true,
+          "VK_EXT_descriptor_buffer": true,
+          "VK_EXT_descriptor_heap": true,
+          "VK_EXT_memory_budget": true,
+          "VK_EXT_robustness2": true,
+          "VK_EXT_transform_feedback": true,
+          "VK_EXT_extended_dynamic_state3": true,
+          "VK_EXT_custom_border_color": true,
+          "VK_EXT_shader_module_identifier": true,
+          "VK_KHR_external_memory_fd": true
+        },
+        "key_features": {
+          "robustBufferAccess": true,
+          "fullDrawIndexUint32": true,
+          "imageCubeArray": true,
+          "independentBlend": true,
+          "geometryShader": true,
+          "tessellationShader": true,
+          "dualSrcBlend": true,
+          "multiDrawIndirect": true,
+          "depthClamp": true,
+          "multiViewport": true,
+          "samplerAnisotropy": true,
+          "textureCompressionBC": true,
+          "shaderFloat64": true,
+          "shaderInt64": true
+        },
+        "memory_heaps": [
+          {
+            "index": 0,
+            "size_bytes": 12884901888,
+            "size_mib": 12288.000,
+            "device_local": true,
+            "budget_bytes": 11796480,
+            "usage_bytes": 0
+          },
+          {
+            "index": 1,
+            "size_bytes": 50417750016,
+            "size_mib": 48082.113,
+            "device_local": false,
+            "budget_bytes": 50417750016,
+            "usage_bytes": 1077248
+          }
+        ],
+        "queue_families": [
+          {
+            "index": 0,
+            "count": 16,
+            "graphics": true,
+            "compute": true,
+            "transfer": true
+          },
+          {
+            "index": 1,
+            "count": 2,
+            "graphics": false,
+            "compute": false,
+            "transfer": true
+          },
+          {
+            "index": 2,
+            "count": 8,
+            "graphics": false,
+            "compute": true,
+            "transfer": true
+          },
+          {
+            "index": 3,
+            "count": 1,
+            "graphics": false,
+            "compute": false,
+            "transfer": true
+          },
+          {
+            "index": 4,
+            "count": 1,
+            "graphics": false,
+            "compute": false,
+            "transfer": true
+          },
+          {
+            "index": 5,
+            "count": 1,
+            "graphics": false,
+            "compute": false,
+            "transfer": true
+          }
+        ]
+      },
+      {
+        "name": "llvmpipe (LLVM 20.1.2, 256 bits)",
+        "device_type": "cpu",
+        "vendor_id": "0x10005",
+        "device_id": "0x0000",
+        "api_version": "1.4.318",
+        "driver_version_raw": 104865800,
+        "is_software_renderer": true,
+        "is_amd": false,
+        "driver": {
+          "driver_id": 13,
+          "driver_name": "llvmpipe",
+          "driver_info": "Mesa 25.2.8-0ubuntu0.24.04.2 (LLVM 20.1.2)",
+          "conformance_version": "1.3.1.1"
+        },
+        "extension_count": 161,
+        "key_extensions": {
+          "VK_KHR_swapchain": true,
+          "VK_KHR_dynamic_rendering": true,
+          "VK_KHR_timeline_semaphore": true,
+          "VK_KHR_synchronization2": true,
+          "VK_KHR_maintenance5": true,
+          "VK_KHR_pipeline_library": true,
+          "VK_EXT_graphics_pipeline_library": true,
+          "VK_EXT_descriptor_buffer": true,
+          "VK_EXT_descriptor_heap": false,
+          "VK_EXT_memory_budget": true,
+          "VK_EXT_robustness2": true,
+          "VK_EXT_transform_feedback": true,
+          "VK_EXT_extended_dynamic_state3": true,
+          "VK_EXT_custom_border_color": true,
+          "VK_EXT_shader_module_identifier": false,
+          "VK_KHR_external_memory_fd": true
+        },
+        "key_features": {
+          "robustBufferAccess": true,
+          "fullDrawIndexUint32": true,
+          "imageCubeArray": true,
+          "independentBlend": true,
+          "geometryShader": true,
+          "tessellationShader": true,
+          "dualSrcBlend": true,
+          "multiDrawIndirect": true,
+          "depthClamp": true,
+          "multiViewport": true,
+          "samplerAnisotropy": true,
+          "textureCompressionBC": true,
+          "shaderFloat64": true,
+          "shaderInt64": true
+        },
+        "memory_heaps": [
+          {
+            "index": 0,
+            "size_bytes": 67223666688,
+            "size_mib": 64109.484,
+            "device_local": true,
+            "budget_bytes": 67223666688,
+            "usage_bytes": 58385321984
+          }
+        ],
+        "queue_families": [
+          {
+            "index": 0,
+            "count": 1,
+            "graphics": true,
+            "compute": true,
+            "transfer": true
+          }
+        ]
+      }
+    ]
+  },
+  "wine": {
+    "wine_bin": null,
+    "wine64_bin": null,
+    "version": null,
+    "lib_root": null,
+    "arch_dirs": {
+      "x86_64-unix": false,
+      "x86_64-windows": false,
+      "i386-unix": false,
+      "i386-windows": false
+    },
+    "dlls_x86_64_windows": {
+      "ntdll.dll": false,
+      "kernel32.dll": false,
+      "winevulkan.dll": false,
+      "wined3d.dll": false,
+      "d3d11.dll": false,
+      "dxgi.dll": false,
+      "d3d9.dll": false,
+      "winebus.sys": false,
+      "xinput1_3.dll": false,
+      "xinput1_4.dll": false,
+      "winealsa.drv": false,
+      "winepulse.drv": false,
+      "winegstreamer.dll": false,
+      "wow64.dll": false,
+      "wow64cpu.dll": false,
+      "wow64win.dll": false
+    },
+    "libs_x86_64_unix": {
+      "ntdll.so": false,
+      "winevulkan.so": false,
+      "winealsa.so": false,
+      "winepulse.so": false,
+      "winebus.so": false,
+      "winegstreamer.so": false
+    }
+  },
+  "audio": {
+    "libasound_loadable": true,
+    "alsa_cards": [
+      "0 [PCH            ]: HDA-Intel - HDA Intel PCH",
+      "HDA Intel PCH at 0x4002218000 irq 218",
+      "1 [NVidia         ]: HDA-Intel - HDA NVidia",
+      "HDA NVidia at 0x90080000 irq 17",
+      "2 [NVidia_1       ]: HDA-Intel - HDA NVidia",
+      "HDA NVidia at 0x8d080000 irq 17"
+    ],
+    "pipewire_runtime_dir": false,
+    "pw_cli_present": true,
+    "audioctl_present": false,
+    "libgstreamer_loadable": true,
+    "gstreamer_version": "1.24.2.0"
+  },
+  "input": {
+    "dev_input_js_count": 0,
+    "dev_input_event_count": 28,
+    "libsdl2_loadable": true,
+    "sdl2_version": "2.30.0",
+    "sdl2_num_joysticks": 0
+  },
+  "storage": [
+    {
+      "path": "/",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 490577010688,
+      "total_gib": 456.885,
+      "available_bytes": 157266305024,
+      "available_gib": 146.466
+    },
+    {
+      "path": "/tmp",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 490577010688,
+      "total_gib": 456.885,
+      "available_bytes": 157266305024,
+      "available_gib": 146.466
+    },
+    {
+      "path": "/var",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 490577010688,
+      "total_gib": 456.885,
+      "available_bytes": 157266305024,
+      "available_gib": 146.466
+    },
+    {
+      "path": "/opt/games",
+      "exists": false
+    },
+    {
+      "path": "/opt/games/usr",
+      "exists": false
+    },
+    {
+      "path": "/mnt/steam",
+      "exists": false
+    }
+  ]
+}
