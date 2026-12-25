@@ -1,0 +1,331 @@
+{
+  "schema": "gameplay-tesla.diag.v1",
+  "tool_version": "0.1.0",
+  "timestamp_utc": "2026-12-25T08:32:03Z",
+  "read_only_mode": true,
+  "uid": 0,
+  "euid": 0,
+  "cpu": {
+    "vendor": "AuthenticAMD",
+    "model": "AMD Ryzen Embedded V1807F with Radeon Vega Gfx",
+    "physical_cores_reported": 4,
+    "logical_online": 8,
+    "logical_configured": 8,
+    "features": {
+      "sse4_1": true,
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "aes": true,
+      "bmi1": true,
+      "bmi2": true,
+      "popcnt": true,
+      "sse4a": true,
+      "abm": true,
+      "fxsr": true,
+      "xsave": true,
+      "rdtscp": true
+    }
+  },
+  "memory": {
+    "total_bytes": 16543862784,
+    "total_gib": 15.408,
+    "available_bytes": 11053301760,
+    "available_gib": 10.294,
+    "free_bytes": 2580578304,
+    "cached_bytes": 6886928384,
+    "swap_total_bytes": 27719012352,
+    "swap_free_bytes": 27703840768
+  },
+  "kernel": {
+    "sysname": "Linux",
+    "release": "5.4.302-INFOZ",
+    "version": "#1 SMP PREEMPT Tue Jan 1 00:00:00 UTC 1980",
+    "machine": "x86_64",
+    "config_source": "/proc/config.gz",
+    "config": {
+      "CONFIG_IA32_EMULATION": "n",
+      "CONFIG_MODIFY_LDT_SYSCALL": "n",
+      "CONFIG_USER_NS": "n",
+      "CONFIG_BINFMT_MISC": "n",
+      "CONFIG_FUSE_FS": "n",
+      "CONFIG_OVERLAY_FS": "n",
+      "CONFIG_X86_16BIT": "unknown",
+      "CONFIG_X86_ESPFIX64": "unknown",
+      "CONFIG_FUTEX": "y",
+      "CONFIG_NTSYNC": "unknown",
+      "CONFIG_SECCOMP": "y",
+      "CONFIG_SECURITY_APPARMOR": "y"
+    },
+    "probes": {
+      "modify_ldt_read": {
+        "return_value": -1,
+        "errno": 38,
+        "errno_name": "Function not implemented",
+        "syscall_present": false
+      },
+      "dev_ntsync_exists": false,
+      "dev_dri_renderD128": true,
+      "dev_dri_card0": true,
+      "proc_self_ns_user": false,
+      "xpin_sysfs_present": true,
+      "unprivileged_userns_clone": null,
+      "osrelease": "5.4.302-INFOZ",
+      "int80_compat_probe": {
+        "status": "skipped",
+        "note": "pass --probe-int80 to run isolated child probe"
+      }
+    }
+  },
+  "libraries": {
+    "glibc_version": "2.41",
+    "glibc_release": "stable",
+    "libstdcxx_loadable": true,
+    "libstdcxx_max_glibcxx": "GLIBCXX_3.4.33",
+    "radeonsi_dri_path": "/usr/lib/dri/radeonsi_dri.so",
+    "libvulkan_radeon_path": "/usr/lib/libvulkan_radeon.so",
+    "vulkan_icd_files": [
+      "/usr/share/vulkan/icd.d/radeon_icd.x86_64.json"
+    ],
+    "drm_cards": [
+      {
+        "name": "card0",
+        "vendor_id": "0x1002",
+        "device_id": "0x15d8",
+        "vram_total_bytes": "268435456",
+        "gtt_total_bytes": "16543862784",
+        "gpu_busy_percent": "69"
+      }
+    ]
+  },
+  "x11": {
+    "display_env": "",
+    "libx11_loadable": true,
+    "libxrender_loadable": true,
+    "libxdamage_loadable": true,
+    "connected": false
+  },
+  "opengl": {
+    "libgl_loadable": true,
+    "status": "skipped_no_x11_display"
+  },
+  "vulkan": {
+    "loader_loadable": true,
+    "instance_api_version": "1.4.317",
+    "create_instance_result": 0,
+    "physical_device_count": 1,
+    "physical_devices": [
+      {
+        "name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+        "device_type": "integrated_gpu",
+        "vendor_id": "0x1002",
+        "device_id": "0x15d8",
+        "api_version": "1.4.305",
+        "driver_version_raw": 104857607,
+        "is_software_renderer": false,
+        "is_amd": true,
+        "driver": {
+          "driver_id": 3,
+          "driver_name": "radv",
+          "driver_info": "Mesa 25.0.7",
+          "conformance_version": "1.4.0.0"
+        },
+        "extension_count": 187,
+        "key_extensions": {
+          "VK_KHR_swapchain": true,
+          "VK_KHR_dynamic_rendering": true,
+          "VK_KHR_timeline_semaphore": true,
+          "VK_KHR_synchronization2": true,
+          "VK_KHR_maintenance5": true,
+          "VK_KHR_pipeline_library": true,
+          "VK_EXT_graphics_pipeline_library": true,
+          "VK_EXT_descriptor_buffer": true,
+          "VK_EXT_descriptor_heap": false,
+          "VK_EXT_memory_budget": true,
+          "VK_EXT_robustness2": true,
+          "VK_EXT_transform_feedback": true,
+          "VK_EXT_extended_dynamic_state3": true,
+          "VK_EXT_custom_border_color": true,
+          "VK_EXT_shader_module_identifier": true,
+          "VK_KHR_external_memory_fd": true
+        },
+        "key_features": {
+          "robustBufferAccess": true,
+          "fullDrawIndexUint32": true,
+          "imageCubeArray": true,
+          "independentBlend": true,
+          "geometryShader": true,
+          "tessellationShader": true,
+          "dualSrcBlend": true,
+          "multiDrawIndirect": true,
+          "depthClamp": true,
+          "multiViewport": true,
+          "samplerAnisotropy": true,
+          "textureCompressionBC": true,
+          "shaderFloat64": true,
+          "shaderInt64": true
+        },
+        "memory_heaps": [
+          {
+            "index": 0,
+            "size_bytes": 5604098048,
+            "size_mib": 5344.484,
+            "device_local": false,
+            "budget_bytes": 5261398016,
+            "usage_bytes": 0
+          },
+          {
+            "index": 1,
+            "size_bytes": 11208200192,
+            "size_mib": 10688.973,
+            "device_local": true,
+            "budget_bytes": 10522796032,
+            "usage_bytes": 0
+          }
+        ],
+        "queue_families": [
+          {
+            "index": 0,
+            "count": 1,
+            "graphics": true,
+            "compute": true,
+            "transfer": true
+          },
+          {
+            "index": 1,
+            "count": 4,
+            "graphics": false,
+            "compute": true,
+            "transfer": true
+          },
+          {
+            "index": 2,
+            "count": 1,
+            "graphics": false,
+            "compute": false,
+            "transfer": false
+          }
+        ]
+      }
+    ]
+  },
+  "wine": {
+    "wine_bin": null,
+    "wine64_bin": "/usr/bin/wine64",
+    "version": "wine-10.0",
+    "lib_root": "/usr/lib/wine",
+    "arch_dirs": {
+      "x86_64-unix": true,
+      "x86_64-windows": true,
+      "i386-unix": false,
+      "i386-windows": false
+    },
+    "dlls_x86_64_windows": {
+      "ntdll.dll": true,
+      "kernel32.dll": true,
+      "winevulkan.dll": true,
+      "wined3d.dll": true,
+      "d3d11.dll": true,
+      "dxgi.dll": true,
+      "d3d9.dll": true,
+      "winebus.sys": true,
+      "xinput1_3.dll": true,
+      "xinput1_4.dll": true,
+      "winealsa.drv": true,
+      "winepulse.drv": false,
+      "winegstreamer.dll": true,
+      "wow64.dll": false,
+      "wow64cpu.dll": false,
+      "wow64win.dll": false
+    },
+    "libs_x86_64_unix": {
+      "ntdll.so": true,
+      "winevulkan.so": true,
+      "winealsa.so": true,
+      "winepulse.so": false,
+      "winebus.so": true,
+      "winegstreamer.so": true
+    }
+  },
+  "audio": {
+    "libasound_loadable": true,
+    "alsa_cards": [
+      "0 [Loopback       ]: Loopback - Loopback",
+      "Loopback 1",
+      "1 [acp3x          ]: acp3x - acp3x",
+      "Tesla-Spinach-G-Spinach",
+      "2 [TeslaUSBAudiov2]: USB-Audio - Tesla-USB-Audio-v2",
+      "Analog Devices, Inc. Tesla-USB-Audio-v2 at usb-0000:06:00.4-2, high speed"
+    ],
+    "pipewire_runtime_dir": true,
+    "pw_cli_present": true,
+    "audioctl_present": true,
+    "libgstreamer_loadable": true,
+    "gstreamer_version": "1.26.5.0"
+  },
+  "input": {
+    "dev_input_js_count": 11,
+    "dev_input_event_count": 14,
+    "libsdl2_loadable": true,
+    "sdl2_version": "2.32.10",
+    "sdl2_num_joysticks": 0
+  },
+  "storage": [
+    {
+      "path": "/",
+      "exists": true,
+      "read_only": true,
+      "total_bytes": 3502505984,
+      "total_gib": 3.262,
+      "available_bytes": 0,
+      "available_gib": 0.000
+    },
+    {
+      "path": "/tmp",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 8271929344,
+      "total_gib": 7.704,
+      "available_bytes": 8134270976,
+      "available_gib": 7.576
+    },
+    {
+      "path": "/var",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 807239680,
+      "total_gib": 0.752,
+      "available_bytes": 646725632,
+      "available_gib": 0.602
+    },
+    {
+      "path": "/opt/games",
+      "exists": true,
+      "read_only": true,
+      "total_bytes": 3502505984,
+      "total_gib": 3.262,
+      "available_bytes": 0,
+      "available_gib": 0.000
+    },
+    {
+      "path": "/opt/games/usr",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 184767115264,
+      "total_gib": 172.078,
+      "available_bytes": 173761441792,
+      "available_gib": 161.828
+    },
+    {
+      "path": "/mnt/steam",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 31526391808,
+      "total_gib": 29.361,
+      "available_bytes": 29532463104,
+      "available_gib": 27.504
+    }
+  ]
+}

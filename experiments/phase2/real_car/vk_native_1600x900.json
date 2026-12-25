@@ -1,0 +1,20 @@
+{
+  "test": "vulkan_native_offscreen",
+  "width": 1600,
+  "height": 900,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.620,
+  "avg_fps": 290.17,
+  "low_1pct_fps": 127.55,
+  "avg_frame_ms": 3.446,
+  "p95_frame_ms": 5.763,
+  "p99_frame_ms": 6.520,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}

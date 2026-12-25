@@ -1,0 +1,49 @@
+# Config: /etc/ssh/sshd_config_prod                                            #
+# Date: Fri Dec 25 00:40:18 PST 2026                                           #
+# Signing Domain: PROD                                                         #
+# Authorized principals:                                                       #
+#                                                                              #
+# REMOTE SSH NOT ALLOWED: customer vehicle                                     #
+# SSH allowed: vehicle parked                                                  #
+################################################################################
+=== BACKEND: wined3d ===
+FAIL: wined3d d3d11_triangle 960x540 (1)
+FAIL: wined3d d3d11_triangle 1152x648 (1)
+FAIL: wined3d d3d11_triangle 1280x720 (1)
+FAIL: wined3d d3d11_triangle 1600x900 (1)
+FAIL: wined3d d3d11_triangle 1920x1080 (1)
+FAIL: wined3d d3d11_texture 960x540 (1)
+FAIL: wined3d d3d11_texture 1152x648 (1)
+FAIL: wined3d d3d11_texture 1280x720 (1)
+FAIL: wined3d d3d11_texture 1600x900 (1)
+FAIL: wined3d d3d11_texture 1920x1080 (1)
+FAIL: wined3d d3d11_multiviewport 960x540 (1)
+FAIL: wined3d d3d11_multiviewport 1152x648 (1)
+FAIL: wined3d d3d11_multiviewport 1280x720 (1)
+FAIL: wined3d d3d11_multiviewport 1600x900 (1)
+FAIL: wined3d d3d11_multiviewport 1920x1080 (1)
+FAIL: wined3d d3d11_stress 960x540 (1)
+FAIL: wined3d d3d11_stress 1152x648 (1)
+FAIL: wined3d d3d11_stress 1280x720 (1)
+FAIL: wined3d d3d11_stress 1600x900 (1)
+FAIL: wined3d d3d11_stress 1920x1080 (1)
+=== BACKEND: dxvk271 ===
+=== BACKEND: dxvk321 ===
+=== DONE MATRIX ===
+40
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:  Memory:
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:    runtimeDescriptorArray         : 1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:    nullDescriptor                 : 1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:  Descriptor sizes (set alignment: 64)
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:  DXVK: Graphics pipeline libraries supported
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_d3d11.log:info:  DXVK: Using 8 compiler threads
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_dxgi.log:info:  DXVK: v2.7.1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk271_logs/d3d11_stress_dxgi.log:info:  Found device: AMD Radeon Vega 1 Graphics (RADV RAVEN) (radv 25.0.7)
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:  Memory:
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:    runtimeDescriptorArray         : 1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:    nullDescriptor                 : 1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:  Descriptor sizes (set alignment: 64)
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:  Binding model: Descriptor buffer
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_d3d11.log:info:  DXVK: Using 8 compiler threads
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_dxgi.log:info:  DXVK: 3.2.1
+/tmp/gameplay-tesla-verify/p2_out/matrix/dxvk321_logs/d3d11_stress_dxgi.log:info:  Found device: AMD Radeon Vega 1 Graphics (RADV RAVEN) (radv 25.0.7)

@@ -1,0 +1,125 @@
+# Config: /etc/ssh/sshd_config_prod                                            #
+# Date: Fri Dec 25 00:34:31 PST 2026                                           #
+# Signing Domain: PROD                                                         #
+# Authorized principals:                                                       #
+#                                                                              #
+# REMOTE SSH NOT ALLOWED: customer vehicle                                     #
+# SSH allowed: vehicle parked                                                  #
+################################################################################
+=== RUN NATIVE VULKAN BENCHMARK ON REAL AMD VEGA (OFFSCREEN) ===
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+=== VK SUMMARY ===
+{
+  "test": "vulkan_native_offscreen",
+  "width": 1152,
+  "height": 648,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.300,
+  "avg_fps": 600.51,
+  "low_1pct_fps": 196.03,
+  "avg_frame_ms": 1.665,
+  "p95_frame_ms": 3.724,
+  "p99_frame_ms": 3.877,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}
+{
+  "test": "vulkan_native_offscreen",
+  "width": 1280,
+  "height": 720,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.343,
+  "avg_fps": 524.39,
+  "low_1pct_fps": 147.27,
+  "avg_frame_ms": 1.907,
+  "p95_frame_ms": 3.845,
+  "p99_frame_ms": 4.024,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}
+{
+  "test": "vulkan_native_offscreen",
+  "width": 1600,
+  "height": 900,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.620,
+  "avg_fps": 290.17,
+  "low_1pct_fps": 127.55,
+  "avg_frame_ms": 3.446,
+  "p95_frame_ms": 5.763,
+  "p99_frame_ms": 6.520,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}
+{
+  "test": "vulkan_native_offscreen",
+  "width": 1920,
+  "height": 1080,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.884,
+  "avg_fps": 203.68,
+  "low_1pct_fps": 94.79,
+  "avg_frame_ms": 4.910,
+  "p95_frame_ms": 7.576,
+  "p99_frame_ms": 8.251,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}
+{
+  "test": "vulkan_native_offscreen",
+  "width": 960,
+  "height": 540,
+  "passes": 4,
+  "frames": 180,
+  "elapsed_s": 0.261,
+  "avg_fps": 688.50,
+  "low_1pct_fps": 76.77,
+  "avg_frame_ms": 1.452,
+  "p95_frame_ms": 3.748,
+  "p99_frame_ms": 6.956,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "is_software_renderer": false,
+  "api_version": "1.4.305",
+  "status": "PASS"
+}

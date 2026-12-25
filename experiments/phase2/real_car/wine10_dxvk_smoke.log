@@ -1,0 +1,26 @@
+# Config: /etc/ssh/sshd_config_prod                                            #
+# Date: Fri Dec 25 00:37:37 PST 2026                                           #
+# Signing Domain: PROD                                                         #
+# Authorized principals:                                                       #
+#                                                                              #
+# REMOTE SSH NOT ALLOWED: customer vehicle                                     #
+# SSH allowed: vehicle parked                                                  #
+################################################################################
+=== 0. ZEN 1 SILICON PROBE ===
+{
+  "cs_0x23_compat_exec": 0,
+  "compat_fs_zero_msr_fs_base": 111,
+  "note": "0=PASS, >100=killed by signal (val-100), other=exit_code"
+}
+=== 1. WINE 10 win64_hello.exe ===
+RC=143
+=== 2. WINE 10 WineD3D d3d11_triangle (hidden) ===
+RC=143
+Terminated
+=== 3. WINE 10 + DXVK v2.7.1 d3d11_triangle (hidden) ===
+RC=143
+Terminated
+=== 4. WINE 10 + DXVK v3.2.1 d3d11_triangle (hidden) ===
+RC=143
+Terminated
+=== 5. CLEANUP WINESERVER ===

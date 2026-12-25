@@ -1,0 +1,21 @@
+{
+  "test": "d3d11_texture",
+  "width": 960,
+  "height": 540,
+  "frames": 180,
+  "elapsed_s": 0.110,
+  "shader_compile_ms": 14.333,
+  "avg_fps": 1694.28,
+  "low_1pct_fps": 131.97,
+  "avg_frame_ms": 0.590,
+  "p95_frame_ms": 2.641,
+  "p99_frame_ms": 6.162,
+  "adapter_name": "AMD Radeon Vega 1 Graphics (RADV RAVEN)",
+  "vendor_id": "0x1002",
+  "device_id": "0x15d8",
+  "is_amd": true,
+  "dedicated_vram_mib": 10689.0,
+  "shared_sysmem_mib": 5344.5,
+  "feature_level": "0xb100",
+  "status": "PASS"
+}
