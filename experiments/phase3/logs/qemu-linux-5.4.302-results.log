@@ -1,0 +1,522 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFCAB90+7EF0AB90 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J============================================================
+GAMEPLAY-TESLA PHASE 3 REAL KERNEL EXPERIMENT
+============================================================
+UNAME: Linux (none) 5.4.302 #1 SMP Fri Dec 25 08:16:26 UTC 2026 x86_64 GNU/Linux
+--- /proc/config.gz key flags ---
+# CONFIG_USER_NS is not set
+CONFIG_X86_16BIT=y
+CONFIG_X86_ESPFIX64=y
+CONFIG_MODIFY_LDT_SYSCALL=y
+# CONFIG_IA32_EMULATION is not set
+# CONFIG_BINFMT_MISC is not set
+# CONFIG_FUSE_FS is not set
+# CONFIG_OVERLAY_FS is not set
+--- gameplay-diag --probe-int80 ---
+{
+  "schema": "gameplay-tesla.diag.v1",
+  "tool_version": "0.1.0",
+  "timestamp_utc": "2026-12-25T08:26:00Z",
+  "read_only_mode": true,
+  "uid": 0,
+  "euid": 0,
+  "cpu": {
+    "vendor": "AuthenticAMD",
+    "model": "QEMU TCG CPU version 2.5+",
+    "physical_cores_reported": 4,
+    "logical_online": 4,
+    "logical_configured": 4,
+    "features": {
+      "sse4_1": true,
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "aes": true,
+      "bmi1": true,
+      "bmi2": true,
+      "popcnt": true,
+      "sse4a": true,
+      "abm": true,
+      "fxsr": true,
+      "xsave": true,
+      "rdtscp": true
+    }
+  },
+  "memory": {
+    "total_bytes": 4125646848,
+    "total_gib": 3.842,
+    "available_bytes": 3322925056,
+    "available_gib": 3.095,
+    "free_bytes": 3356372992,
+    "cached_bytes": 737431552,
+    "swap_total_bytes": 0,
+    "swap_free_bytes": 0
+  },
+  "kernel": {
+    "sysname": "Linux",
+    "release": "5.4.302",
+    "version": "#1 SMP Fri Dec 25 08:16:26 UTC 2026",
+    "machine": "x86_64",
+    "config_source": "/proc/config.gz",
+    "config": {
+      "CONFIG_IA32_EMULATION": "n",
+      "CONFIG_MODIFY_LDT_SYSCALL": "y",
+      "CONFIG_USER_NS": "n",
+      "CONFIG_BINFMT_MISC": "n",
+      "CONFIG_FUSE_FS": "n",
+      "CONFIG_OVERLAY_FS": "n",
+      "CONFIG_X86_16BIT": "y",
+      "CONFIG_X86_ESPFIX64": "y",
+      "CONFIG_FUTEX": "y",
+      "CONFIG_NTSYNC": "unknown",
+      "CONFIG_SECCOMP": "y",
+      "CONFIG_SECURITY_APPARMOR": "n"
+    },
+    "probes": {
+      "modify_ldt_read": {
+        "return_value": 0,
+        "errno": 0,
+        "errno_name": "ok",
+        "syscall_present": true
+      },
+      "dev_ntsync_exists": false,
+      "dev_dri_renderD128": false,
+      "dev_dri_card0": false,
+      "proc_self_ns_user": false,
+      "xpin_sysfs_present": false,
+      "unprivileged_userns_clone": null,
+      "osrelease": "5.4.302",
+      "int80_compat_probe": {
+        "status": "crashed",
+        "signal": 11
+      }
+    }
+  },
+  "libraries": {
+    "glibc_version": "2.39",
+    "glibc_release": "stable",
+    "libstdcxx_loadable": false,
+    "libstdcxx_max_glibcxx": null,
+    "radeonsi_dri_path": null,
+    "libvulkan_radeon_path": null,
+    "vulkan_icd_files": [],
+    "drm_cards": []
+  },
+  "x11": {
+    "display_env": null,
+    "libx11_loadable": false,
+    "libxrender_loadable": false,
+    "libxdamage_loadable": false,
+    "connected": false
+  },
+  "opengl": {
+    "libgl_loadable": false,
+    "status": "skipped_no_x11_display"
+  },
+  "vulkan": {
+    "loader_loadable": false
+  },
+  "wine": {
+    "wine_bin": null,
+    "wine64_bin": null,
+    "version": null,
+    "lib_root": null,
+    "arch_dirs": {
+      "x86_64-unix": false,
+      "x86_64-windows": false,
+      "i386-unix": false,
+      "i386-windows": false
+    },
+    "dlls_x86_64_windows": {
+      "ntdll.dll": false,
+      "kernel32.dll": false,
+      "winevulkan.dll": false,
+      "wined3d.dll": false,
+      "d3d11.dll": false,
+      "dxgi.dll": false,
+      "d3d9.dll": false,
+      "winebus.sys": false,
+      "xinput1_3.dll": false,
+      "xinput1_4.dll": false,
+      "winealsa.drv": false,
+      "winepulse.drv": false,
+      "winegstreamer.dll": false,
+      "wow64.dll": false,
+      "wow64cpu.dll": false,
+      "wow64win.dll": false
+    },
+    "libs_x86_64_unix": {
+      "ntdll.so": false,
+      "winevulkan.so": false,
+      "winealsa.so": false,
+      "winepulse.so": false,
+      "winebus.so": false,
+      "winegstreamer.so": false
+    }
+  },
+  "audio": {
+    "libasound_loadable": false,
+    "alsa_cards": [
+      "--- no soundcards ---"
+    ],
+    "pipewire_runtime_dir": false,
+    "pw_cli_present": false,
+    "audioctl_present": false,
+    "libgstreamer_loadable": false
+  },
+  "input": {
+    "dev_input_js_count": 0,
+    "dev_input_event_count": 2,
+    "libsdl2_loadable": false
+  },
+  "storage": [
+    {
+      "path": "/",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 1965813760,
+      "total_gib": 1.831,
+      "available_bytes": 1228382208,
+      "available_gib": 1.144
+    },
+    {
+      "path": "/tmp",
+      "exists": true,
+      "read_only": false,
+      "total_bytes": 2062823424,
+      "total_gib": 1.921,
+      "available_bytes": 2062819328,
+      "available_gib": 1.921
+    },
+    {
+      "path": "/var",
+      "exists": false
+    },
+    {
+      "path": "/opt/games",
+      "exists": false
+    },
+    {
+      "path": "/opt/games/usr",
+      "exists": false
+    },
+    {
+      "path": "/mnt/steam",
+      "exists": false
+    }
+  ]
+}
+============================================================
+TEST A: STOCK (UNMODIFIED) WINE 11.0 WoW64
+============================================================
+--- A1: stock wine win64_hello.exe ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l6[?25h[?25l4[?25h[?25l_[?25h[?25lh[?25h[?25le[?25h[?25ll[?25h[?25ll[?25h[?25lo[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l8[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ln[?25h[?25la[?25h[?25lt[?25h[?25li[?25h[?25lv[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lr[?25h[?25lo[?25h[?25lc[?25h[?25le[?25h[?25ls[?25h[?25ls[?25h[?25lo[?25h[?25lr[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lo[?25h[?25lt[?25h[?25la[?25h[?25ll[?25h[?25l_[?25h[?25lp[?25h[?25lh[?25h[?25ly[?25h[?25ls[?25h[?25l_[?25h[?25lm[?25h[?25li[?25h[?25lb[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l3[?25h[?25l9[?25h[?25l3[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25li[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l3[?25h[?25l2[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+RC_A1=0
+--- A2: stock wine win32_pe_test.exe ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25lApplication could not be started, or no application associated with the specifie
+d file.[K
+ShellExecuteEx failed[?25h[?25l:[K[1C[?25h014c:err:start:fatal_error FormatMessage failed
+RC_A2=1
+--- A3: stock wine spawn_child_32 -> win64_hello ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25lApplication could not be started, or no application associated with the specifie
+d file.[K
+ShellExecuteEx failed[?25h[?25l:[K[1C[?25hRC_A3=1
+============================================================
+TEST B: LDT-PATCHED WINE 11.0 WoW64 (NO int 0x80)
+============================================================
+--- B1: patched wine win64_hello.exe ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l6[?25h[?25l4[?25h[?25l_[?25h[?25lh[?25h[?25le[?25h[?25ll[?25h[?25ll[?25h[?25lo[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l8[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ln[?25h[?25la[?25h[?25lt[?25h[?25li[?25h[?25lv[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lr[?25h[?25lo[?25h[?25lc[?25h[?25le[?25h[?25ls[?25h[?25ls[?25h[?25lo[?25h[?25lr[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lo[?25h[?25lt[?25h[?25la[?25h[?25ll[?25h[?25l_[?25h[?25lp[?25h[?25lh[?25h[?25ly[?25h[?25ls[?25h[?25l_[?25h[?25lm[?25h[?25li[?25h[?25lb[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l3[?25h[?25l9[?25h[?25l3[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25li[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l3[?25h[?25l2[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+RC_B1=0
+--- B2: patched wine win32_pe_test.exe ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+0170:trace:seh:dispatch_exception code=c0000094 (EXCEPTION_INT_DIVIDE_BY_ZERO) flags=0 addr=0000000000407FDD
+0170:trace:seh:dispatch_exception rip=000000007bf01110 rsp=00007ffffe1ff5f0 rbp=000000000032fee8 eflags=00000206
+0170:trace:seh:dispatch_exception rax=000000000000002a rbx=0000000000000001 rcx=00000000001113d0 rdx=0000000000000000
+0170:trace:seh:dispatch_exception rsi=0000000000000000 rdi=0000000000000127  r8=0000000000000000  r9=0000000000000000
+0170:trace:seh:dispatch_exception r10=0000000000000008 r11=0000000000000202 r12=000000007ffc0000 r13=00007ffffe1ffd24
+0170:trace:seh:dispatch_exception r14=00007ffffe1ff5f0 r15=0000000000000000 mxcsr=00001f80 cs=0033 ss=0000
+0170:trace:seh:call_seh_handlers calling handler 00006FFFFE8A1564 (rec=00007FFFFE1FF240, frame=7ffffe1ff640 context=00007FFFFE1FED50, dispatch=00007FFFFE1FE640)
+0170:trace:seh:RtlGetExtendedContextLength2 context_flags 0x1007f, length 00007FFFFE1FE1A4, compaction_mask ffffffffffffffff.
+0170:trace:seh:RtlInitializeExtendedContext2 context 000000000032F8FC, context_flags 0x1007f, context_ex 00007FFFFE1FE1A8, compaction_mask ffffffffffffffff.
+0170:trace:seh:RtlCopyExtendedContext dst 000000000032FBC8, context_flags 0x10040, src 00007FFFFE1FF220.
+0170:trace:seh:RtlUnwindEx code=c0000094 flags=2 end_frame=00007FFFFE1FF640 target_ip=00006FFFFE8A155C
+0170:trace:seh:RtlUnwindEx rip=00006ffffff67350 rsp=00007ffffe1fd9c0 rbp=00007ffffe1fe070 eflags=00000206
+0170:trace:seh:RtlUnwindEx rax=000000007ffc0000 rbx=00007ffffe1ff240 rcx=00007ffffe1fe070 rdx=00006ffffe8a155c
+0170:trace:seh:RtlUnwindEx rsi=00007ffffe1fe070 rdi=00007ffffe1ff640  r8=00007ffffe1ff240  r9=00006ffffe8b8300
+0170:trace:seh:RtlUnwindEx r10=fffffffffffffffe r11=0000000000000202 r12=00007ffffe1fdb20 r13=000000007ffc0000
+0170:trace:seh:RtlUnwindEx r14=000000007ffc2000 r15=00007ffffe1ff640 mxcsr=00001f80 cs=0033 ss=002b
+0170:trace:seh:RtlRestoreContext returning to 00006FFFFE8A155C stack 00007FFFFE1FF640
+0170:trace:seh:dispatch_exception code=c0000094 (EXCEPTION_INT_DIVIDE_BY_ZERO) flags=0 addr=00407FDD
+0170:trace:seh:dispatch_exception eip=00407fdd esp=0032fe60 ebp=0032fee8 eflags=00000206
+0170:trace:seh:dispatch_exception eax=0000002a ebx=00000001 ecx=001113d0 edx=00000000
+0170:trace:seh:dispatch_exception esi=00000000 edi=00000127 cs=0023 ds=002b es=002b fs=0107 gs=002b ss=002b
+0170:trace:seh:call_vectored_handlers calling handler at 00401540 code=c0000094 flags=0
+0170:trace:seh:call_vectored_handlers handler at 00401540 returned ffffffff
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l3[?25h[?25l2[?25h[?25l_[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25li[?25h[?25l3[?25h[?25l8[?25h[?25l6[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lc[?25h[?25ls[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25le[?25h[?25lc[?25h[?25lt[?25h[?25lo[?25h[?25lr[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l2[?25h[?25l3[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lf[?25h[?25ls[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25le[?25h[?25lc[?25h[?25lt[?25h[?25lo[?25h[?25lr[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l0[?25h[?25l7[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lf[?25h[?25ls[?25h[?25l_[?25h[?25li[?25h[?25ls[?25h[?25l_[?25h[?25ll[?25h[?25ld[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25lb[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25lf[?25h[?25l_[?25h[?25ln[?25h[?25lo[?25h[?25ln[?25h[?25lz[?25h[?25le[?25h[?25lr[?25h[?25lo[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lh[?25h[?25lr[?25h[?25le[?25h[?25la[?25h[?25ld[?25h[?25ls[?25h[?25l_[?25h[?25lo[?25h[?25lk[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lh[?25h[?25lr[?25h[?25le[?25h[?25la[?25h[?25ld[?25h[?25l_[?25h[?25lf[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l[[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l0[?25h[?25lf[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l1[?25h[?25l7[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l1[?25h[?25lf[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l2[?25h[?25l7[?25h[?25l"[?25h[?25l][?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lv[?25h[?25le[?25h[?25lh[?25h[?25l_[?25h[?25le[?25h[?25lx[?25h[?25lc[?25h[?25le[?25h[?25lp[?25h[?25lt[?25h[?25li[?25h[?25lo[?25h[?25ln[?25h[?25l_[?25h[?25lo[?25h[?25lk[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l{[?25h[?25l"[?25h[?25lk[?25h[?25le[?25h[?25lr[?25h[?25ln[?25h[?25le[?25h[?25ll[?25h[?25l3[?25h[?25l2[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lu[?25h[?25ls[?25h[?25le[?25h[?25lr[?25h[?25l3[?25h[?25l2[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25li[?25h[?25ln[?25h[?25lp[?25h[?25lu[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25lm[?25h[?25lm[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l}[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+RC_B2=0
+--- B2_minimal: check errno via wine cmd /c echo ---
+RC_B2_RAW=0
+=== B2 STDOUT ===
+{
+  "test": "win32_pe_test",
+  "pe_arch": "i386",
+  "ptr_size": 4,
+  "cs_selector": "0x23",
+  "fs_selector": "0x107",
+  "fs_is_ldt": true,
+  "teb_self_nonzero": true,
+  "threads_ok": true,
+  "thread_fs": ["0x10f","0x117","0x11f","0x127"],
+  "veh_exception_ok": true,
+  "dlls": {"kernel32": true, "user32": true, "xinput": true, "winmm": true},
+  "status": "PASS"
+}
+=== B2 STDERR ===
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+--- B3: patched wine spawn_child_32 -> win64_hello ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+01c8:fixme:ntdll:NtQuerySystemInformation info_class SYSTEM_PERFORMANCE_INFORMATION
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l6[?25h[?25l4[?25h[?25l_[?25h[?25lh[?25h[?25le[?25h[?25ll[?25h[?25ll[?25h[?25lo[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l8[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ln[?25h[?25la[?25h[?25lt[?25h[?25li[?25h[?25lv[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25l8[?25h[?25l6[?25h[?25l_[?25h[?25l6[?25h[?25l4[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lr[?25h[?25lo[?25h[?25lc[?25h[?25le[?25h[?25ls[?25h[?25ls[?25h[?25lo[?25h[?25lr[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lo[?25h[?25lt[?25h[?25la[?25h[?25ll[?25h[?25l_[?25h[?25lp[?25h[?25lh[?25h[?25ly[?25h[?25ls[?25h[?25l_[?25h[?25lm[?25h[?25li[?25h[?25lb[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l3[?25h[?25l9[?25h[?25l3[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25li[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l5[?25h[?25l2[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+[?25l{[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25ls[?25h[?25lp[?25h[?25la[?25h[?25lw[?25h[?25ln[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25lp[?25h[?25la[?25h[?25lr[?25h[?25le[?25h[?25ln[?25h[?25lt[?25h[?25l_[?25h[?25lb[?25h[?25li[?25h[?25lt[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l3[?25h[?25l2[?25h[?25l,[?25h[?25l"[?25h[?25lc[?25h[?25lh[?25h[?25li[?25h[?25ll[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25l/[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25ls[?25h[?25l/[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l6[?25h[?25l4[?25h[?25l_[?25h[?25lh[?25h[?25le[?25h[?25ll[?25h[?25ll[?25h[?25lo[?25h[?25l.[?25h[?25le[?25h[?25lx[?25h[?25le[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25le[?25h[?25lx[?25h[?25li[?25h[?25lt[?25h[?25l_[?25h[?25lc[?25h[?25lo[?25h[?25ld[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l0[?25h[?25l,
+[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h[?25l}[?25h
+RC_B3=0
+--- B4: patched wine spawn_child_64 -> win32_pe_test ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l3[?25h[?25l2[?25h[?25l_[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25la[?25h[?25lr[?25h[?25lc[?25h[?25lh[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25li[?25h[?25l3[?25h[?25l8[?25h[?25l6[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l4[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lc[?25h[?25ls[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25le[?25h[?25lc[?25h[?25lt[?25h[?25lo[?25h[?25lr[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l2[?25h[?25l3[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lf[?25h[?25ls[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25le[?25h[?25lc[?25h[?25lt[?25h[?25lo[?25h[?25lr[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l0[?25h[?25l7[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lf[?25h[?25ls[?25h[?25l_[?25h[?25li[?25h[?25ls[?25h[?25l_[?25h[?25ll[?25h[?25ld[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25lb[?25h[?25l_[?25h[?25ls[?25h[?25le[?25h[?25ll[?25h[?25lf[?25h[?25l_[?25h[?25ln[?25h[?25lo[?25h[?25ln[?25h[?25lz[?25h[?25le[?25h[?25lr[?25h[?25lo[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lh[?25h[?25lr[?25h[?25le[?25h[?25la[?25h[?25ld[?25h[?25ls[?25h[?25l_[?25h[?25lo[?25h[?25lk[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25lh[?25h[?25lr[?25h[?25le[?25h[?25la[?25h[?25ld[?25h[?25l_[?25h[?25lf[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l[[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l0[?25h[?25lf[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l1[?25h[?25l7[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l1[?25h[?25lf[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25l0[?25h[?25lx[?25h[?25l1[?25h[?25l2[?25h[?25l7[?25h[?25l"[?25h[?25l][?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lv[?25h[?25le[?25h[?25lh[?25h[?25l_[?25h[?25le[?25h[?25lx[?25h[?25lc[?25h[?25le[?25h[?25lp[?25h[?25lt[?25h[?25li[?25h[?25lo[?25h[?25ln[?25h[?25l_[?25h[?25lo[?25h[?25lk[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l{[?25h[?25l"[?25h[?25lk[?25h[?25le[?25h[?25lr[?25h[?25ln[?25h[?25le[?25h[?25ll[?25h[?25l3[?25h[?25l2[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lu[?25h[?25ls[?25h[?25le[?25h[?25lr[?25h[?25l3[?25h[?25l2[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25li[?25h[?25ln[?25h[?25lp[?25h[?25lu[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25lm[?25h[?25lm[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l}[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+[?25l{[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25ls[?25h[?25lp[?25h[?25la[?25h[?25lw[?25h[?25ln[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25lp[?25h[?25la[?25h[?25lr[?25h[?25le[?25h[?25ln[?25h[?25lt[?25h[?25l_[?25h[?25lb[?25h[?25li[?25h[?25lt[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l6[?25h[?25l4[?25h[?25l,[?25h[?25l"[?25h[?25lc[?25h[?25lh[?25h[?25li[?25h[?25ll[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25l/[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25ls[?25h[?25l/[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l3[?25h[?25l2[?25h[?25l_[?25h[?25lp[?25h[?25le[?25h[?25l_[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l.[?25h[?25le[?25h[?25lx[?25h[?25le[?25h[?25l"[?25h[?25l,[?25h[?25l"[?25h[?25le[?25h[?25lx[?25h[?25li[?25h[?25lt[?25h[?25l_[?25h[?25lc[?25h[?25lo[?25h[?25ld[?25h[?25le[?25h[?25l"[?25h[?25l:
+[?25h[?25l0[?25h[?25l,[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h[?25l}[?25h
+RC_B4=0
+--- B5: patched wine win64_subsystem_probe.exe ---
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lt[?25h[?25le[?25h[?25ls[?25h[?25lt[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25l6[?25h[?25l4[?25h[?25l_[?25h[?25ls[?25h[?25lu[?25h[?25lb[?25h[?25ls[?25h[?25ly[?25h[?25ls[?25h[?25lt[?25h[?25le[?25h[?25lm[?25h[?25l_[?25h[?25lp[?25h[?25lr[?25h[?25lo[?25h[?25lb[?25h[?25le[?25h[?25l"[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lp[?25h[?25lt[?25h[?25lr[?25h[?25l_[?25h[?25ls[?25h[?25li[?25h[?25lz[?25h[?25le[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l8[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l{[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ln[?25h[?25lt[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lk[?25h[?25le[?25h[?25lr[?25h[?25ln[?25h[?25le[?25h[?25ll[?25h[?25l3[?25h[?25l2[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lu[?25h[?25ls[?25h[?25le[?25h[?25lr[?25h[?25l3[?25h[?25l2[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lg[?25h[?25ld[?25h[?25li[?25h[?25l3[?25h[?25l2[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lv[?25h[?25lu[?25h[?25ll[?25h[?25lk[?25h[?25la[?25h[?25ln[?25h[?25l-[?25h[?25l1[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25le[?25h[?25lv[?25h[?25lu[?25h[?25ll[?25h[?25lk[?25h[?25la[?25h[?25ln[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25l3[?25h[?25ld[?25h[?25l1[?25h[?25l1[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25lx[?25h[?25lg[?25h[?25li[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25l3[?25h[?25ld[?25h[?25l9[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25l3[?25h[?25ld[?25h[?25lc[?25h[?25lo[?25h[?25lm[?25h[?25lp[?25h[?25li[?25h[?25ll[?25h[?25le[?25h[?25lr[?25h[?25l_[?25h[?25l4[?25h[?25l7[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25li[?25h[?25ln[?25h[?25lp[?25h[?25lu[?25h[?25lt[?25h[?25l1[?25h[?25l_[?25h[?25l4[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lx[?25h[?25li[?25h[?25ln[?25h[?25lp[?25h[?25lu[?25h[?25lt[?25h[?25l1[?25h[?25l_[?25h[?25l3[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25lm[?25h[?25lm[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ld[?25h[?25ls[?25h[?25lo[?25h[?25lu[?25h[?25ln[?25h[?25ld[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lm[?25h[?25lf[?25h[?25lp[?25h[?25ll[?25h[?25la[?25h[?25lt[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lw[?25h[?25li[?25h[?25ln[?25h[?25le[?25h[?25lg[?25h[?25ls[?25h[?25lt[?25h[?25lr[?25h[?25le[?25h[?25la[?25h[?25lm[?25h[?25le[?25h[?25lr[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lv[?25h[?25lc[?25h[?25lr[?25h[?25lu[?25h[?25ln[?25h[?25lt[?25h[?25li[?25h[?25lm[?25h[?25le[?25h[?25l1[?25h[?25l4[?25h[?25l0[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lm[?25h[?25ls[?25h[?25lv[?25h[?25lc[?25h[?25lp[?25h[?25l1[?25h[?25l4[?25h[?25l0[?25h[?25l.[?25h[?25ld[?25h[?25ll[?25h[?25ll[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lt[?25h[?25lr[?25h[?25lu[?25h[?25le[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l}[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lc[?25h[?25lj[?25h[?25lk[?25h[?25l_[?25h[?25lf[?25h[?25lo[?25h[?25ln[?25h[?25lt[?25h[?25l_[?25h[?25ld[?25h[?25le[?25h[?25lt[?25h[?25le[?25h[?25lc[?25h[?25lt[?25h[?25le[?25h[?25ld[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25lf[?25h[?25la[?25h[?25ll[?25h[?25ls[?25h[?25le[?25h[?25l,[?25h
+[?25l[K[1C[?25h[?25l[K[1C[?25h[?25l"[?25h[?25ls[?25h[?25lt[?25h[?25la[?25h[?25lt[?25h[?25lu[?25h[?25ls[?25h[?25l"[?25h[?25l:[?25h[?25l[K[1C[?25h[?25l"[?25h[?25lP[?25h[?25lA[?25h[?25lS[?25h[?25lS[?25h[?25l"[?25h
+[?25l}[?25h
+RC_B5=0
+============================================================
+EXPERIMENT COMPLETE
+============================================================
+[   38.148907] reboot: Power down

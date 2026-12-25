@@ -1,0 +1,26 @@
+{
+  "test": "win64_subsystem_probe",
+  "ptr_size": 8,
+  "dlls": {
+    "ntdll.dll": true,
+    "kernel32.dll": true,
+    "user32.dll": true,
+    "gdi32.dll": true,
+    "vulkan-1.dll": true,
+    "winevulkan.dll": true,
+    "d3d11.dll": true,
+    "dxgi.dll": true,
+    "d3d9.dll": true,
+    "d3dcompiler_47.dll": true,
+    "xinput1_4.dll": true,
+    "xinput1_3.dll": true,
+    "winmm.dll": true,
+    "dsound.dll": true,
+    "mfplat.dll": true,
+    "winegstreamer.dll": true,
+    "vcruntime140.dll": true,
+    "msvcp140.dll": true
+  },
+  "cjk_font_detected": true,
+  "status": "PASS"
+}

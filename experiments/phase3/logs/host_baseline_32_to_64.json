@@ -1,0 +1,11 @@
+{
+  "test": "win64_hello",
+  "pe_arch": "x86_64",
+  "ptr_size": 8,
+  "native_arch": "x86_64",
+  "processors": 20,
+  "total_phys_mib": 64109,
+  "pid": 356,
+  "status": "PASS"
+}
+{"test":"spawn","parent_bits":32,"child":"experiments/phase3/tmp/pe-tests/win64_hello.exe","exit_code":0,"status":"PASS"}

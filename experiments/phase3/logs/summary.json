@@ -1,0 +1,56 @@
+{
+  "experiment": "phase3-wine11-wow64-linux-5.4.302",
+  "date_utc": "2026-12-25T08:26:00Z",
+  "kernel": {
+    "release": "5.4.302",
+    "config_flags": {
+      "CONFIG_IA32_EMULATION": "n",
+      "CONFIG_USER_NS": "n",
+      "CONFIG_BINFMT_MISC": "n",
+      "CONFIG_FUSE_FS": "n",
+      "CONFIG_OVERLAY_FS": "n",
+      "CONFIG_MODIFY_LDT_SYSCALL": "y",
+      "CONFIG_X86_16BIT": "y",
+      "CONFIG_X86_ESPFIX64": "y"
+    },
+    "qemu_note": "Executed under QEMU 8.2 TCG with -cpu max,-smap,-smep to avoid known QEMU 8.2 TCG iretq+SMAP emulation bug.",
+    "modify_ldt_read_probe": { "return_value": 0, "errno": 0, "syscall_present": true },
+    "int80_compat_probe": { "status": "crashed", "signal": 11 }
+  },
+  "host_control_linux_6_8_ia32_y": {
+    "wine_11_amd64_legacy": { "win64_hello": "FAIL (/lib/ld-linux.so.2: could not open)" },
+    "wine_11_amd64_wow64_stock": {
+      "win32_pe_test": { "status": "PASS", "cs": "0x23", "fs": "0x63", "fs_is_ldt": false, "threads_ok": true, "veh_exception_ok": true },
+      "spawn_32_to_64": "PASS",
+      "spawn_64_to_32": "PASS",
+      "win64_subsystem_probe": { "status": "PASS", "all_18_dlls": true, "cjk_font_detected": true }
+    }
+  },
+  "linux_5_4_302_ia32_n_userns_n": {
+    "wine_11_amd64_wow64_stock": {
+      "win64_hello": { "rc": 0, "status": "PASS" },
+      "win32_pe_test": { "rc": 1, "status": "FAIL", "error": "ShellExecuteEx failed" },
+      "spawn_32_to_64": { "rc": 1, "status": "FAIL", "error": "ShellExecuteEx failed" }
+    },
+    "wine_11_amd64_wow64_ldt_patched": {
+      "patch": "runtime/wine/wine-11.0-wow64-ldt-no-int80.patch",
+      "ntdll_int80_count": 0,
+      "win64_hello": { "rc": 0, "status": "PASS" },
+      "win32_pe_test": {
+        "rc": 0,
+        "status": "PASS",
+        "cs_selector": "0x23",
+        "fs_selector": "0x107",
+        "fs_is_ldt": true,
+        "teb_self_nonzero": true,
+        "threads_ok": true,
+        "thread_fs": ["0x10f", "0x117", "0x11f", "0x127"],
+        "veh_exception_ok": true,
+        "dlls": { "kernel32": true, "user32": true, "xinput": true, "winmm": true }
+      },
+      "spawn_32_to_64": { "rc": 0, "status": "PASS" },
+      "spawn_64_to_32": { "rc": 0, "status": "PASS" },
+      "win64_subsystem_probe": { "rc": 0, "status": "PASS", "all_18_dlls": true, "cjk_font_detected": false, "note": "minimal initramfs omits FreeType/CJK fonts" }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://cn.archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true; \
+    apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl xz-utils git python3 \
+    build-essential flex bison bc cpio kmod libssl-dev libelf-dev \
+    gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
+    gcc-mingw-w64-i686 g++-mingw-w64-i686 \
+    meson ninja-build pkg-config \
+    libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+    libxi-dev libxcomposite-dev libxrender-dev libfreetype-dev \
+    libvulkan-dev libgl-dev libasound2-dev libgstreamer1.0-dev \
+    libgstreamer-plugins-base1.0-dev libdbus-1-dev libudev-dev \
+    libgnutls28-dev libsdl2-dev libunwind-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /work

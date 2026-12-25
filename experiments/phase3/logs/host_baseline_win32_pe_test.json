@@ -1,0 +1,14 @@
+{
+  "test": "win32_pe_test",
+  "pe_arch": "i386",
+  "ptr_size": 4,
+  "cs_selector": "0x23",
+  "fs_selector": "0x63",
+  "fs_is_ldt": false,
+  "teb_self_nonzero": true,
+  "threads_ok": true,
+  "thread_fs": ["0x63","0x63","0x63","0x63"],
+  "veh_exception_ok": true,
+  "dlls": {"kernel32": true, "user32": true, "xinput": true, "winmm": true},
+  "status": "PASS"
+}
