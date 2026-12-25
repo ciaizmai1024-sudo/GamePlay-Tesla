@@ -11,6 +11,9 @@ dist/
 runtime/wine/*/
 runtime/dxvk/*/
 runtime/dependencies/*/
+runtime/wine/*.tar.*
+runtime/dxvk/*.tar.*
+runtime/dependencies/*.tar.*
 !runtime/wine/.gitkeep
 !runtime/dxvk/.gitkeep
 !runtime/dependencies/.gitkeep
