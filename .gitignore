@@ -1,0 +1,41 @@
+# Build outputs
+build/
+dist/
+*.o
+*.a
+*.so
+*.exe
+*.dll
+
+# Downloaded / compiled large runtime artifacts (tracked via scripts & manifests)
+runtime/wine/*/
+runtime/dxvk/*/
+runtime/dependencies/*/
+!runtime/wine/.gitkeep
+!runtime/dxvk/.gitkeep
+!runtime/dependencies/.gitkeep
+
+# Temporary experiment artifacts (keep JSON reports & logs summary)
+experiments/**/tmp/
+experiments/**/*.tar.*
+experiments/**/*.qcow2
+experiments/**/*.img
+experiments/**/bzImage
+experiments/**/initrd*
+experiments/**/rootfs/
+experiments/**/wineprefix/
+
+# Credentials / commercial binaries (never commit)
+*.key
+*.pem
+*.p7b
+*.pk8
+steamapps/
+ItTakesTwo*
+SteamSetup.exe
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
