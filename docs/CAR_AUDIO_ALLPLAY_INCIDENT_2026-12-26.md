@@ -1,4 +1,4 @@
-# 实车故障排查与恢复记录：AllPlay 无画面 & 网易云无声（2026-12-26）
+# 实车故障排查与恢复记录：AllPlay 无画面 / 无法触控 & 网易云无声（2026-12-26）
 
 > **说明**：本记录不包含 VIN、序列号、蓝牙 MAC、账号名、令牌或任何个人数据。排查与恢复均在实车安全前提下执行，未修改原厂内核、rootfs、启动链或服务脚本，未重启 `QtCar`。
 
@@ -9,6 +9,7 @@
 2026-12-26 实车测试收尾后，用户反馈两项异常：
 1. **车机网易云音乐无法播放音乐**（无声）。
 2. **点击 AllPlay 看不到界面**。
+3. **AllPlay 界面恢复后无法触摸点击**（后续补充反馈）。
 
 ---
 
@@ -50,6 +51,18 @@
 - `xwininfo -id 0x800001` 显示 `AllPlayView`（`1180×1020`, `Map State: IsViewable`, `0 children`）位于 `y = -1020`（未切到前台时 `QtCar` 合成器的正常停放坐标）。
 - 在 `wireplumber` 停机期间，AllPlay 的音频输出端也无法建立到硬件节点的链路。
 
+### 3. AllPlay 无法触摸点击（直接根因：`_ALLPLAY_TOUCH_V1` Selection 所有权丢失）
+- 此前 `SuperTuxKart` / `Steam` 嵌入测试使用的 `touch_bridge` 执行了：
+  ```c
+  XSetSelectionOwner(d, _ALLPLAY_TOUCH_V1, owner, CurrentTime);
+  ```
+  抢走了原厂 `carplay-view`（PID `30608`）对 `_ALLPLAY_TOUCH_V1` 的 X11 Selection 所有权。
+- `touch_bridge` 退出后，该 Selection 所有权变为 **`0x0`（空）**，而 `carplay-view` 不会自动重新抢回，导致 `QtCar` 不再向 AllPlay 转发触摸事件（`supervisor.log` 全程 `hid_events=0`）。
+- 实车探针验证：
+  ```text
+  _ALLPLAY_TOUCH_V1: atom=0x1d8 owner=0x0
+  ```
+
 ---
 
 ## 三、修复操作
@@ -69,6 +82,13 @@
      - `voice-card:capture_1` -> `video-chat-voice` / `megaphone-voice` / `speechrec`
    - PipeWire 中出现 `alsa_playback.carplay-allplay`。
    - `/tmp/allplay-tesla/supervisor.log` 显示 AllPlay 恢复出帧（`generation=6`、`present_fps=35.0–35.9`、`clock=xpresent`、`visible=1 state=video`；注：仍伴随偶发 `Audio receive gap 368–415ms` 警告）。
+4. **恢复 AllPlay 触摸所有权（车辆停稳后执行）**：
+   - 因首次排查时 GPS 日志显示车辆处于行驶状态（`step_m≈14–16 m/s`），未在行车期间重启 `carplay-view`（避免 `allplay.sh` 守护触发 `restart_media.sh`）。
+   - 用户确认**安全停稳**后，先审阅 `/tmp/allplay-tesla/restart_media.sh` 确认其**仅重启 AllPlay 自身组件**（不触碰 `QtCar`、`pipewire`、`wireplumber`、`audiod`、内核或 rootfs），再执行：
+     ```bash
+     sh /tmp/allplay-tesla/restart_media.sh
+     ```
+   - 复核结果：`restart_media exit=0`，`allplay-rootd`（`4342`）、`carplay-supervisor`（`4415`）、`carplay-allplay`（`4417`）、`carplay-view`（`4418`）重启成功；探针确认 **`_ALLPLAY_TOUCH_V1: atom=0x1d8 owner=0x800001`**（`AllPlayView`）；日志确认 `AllPlay inputs receiver: D-Bus peer verified` 与 `two-way link ready`；`QtCar`（`29982`）与音频四服务保持 `run`。
 
 ---
 
@@ -77,6 +97,7 @@
 用户在车机端实测反馈：
 1. **车机网易云音乐**：**正常出声**。
 2. **AllPlay 界面**：**已恢复显示**。
+3. **AllPlay 触摸点击**：**已恢复正常**。
 
 ---
 
@@ -95,3 +116,6 @@
    - 先查 `sv status /service/pipewire /service/wireplumber` 及 `pw-cli ls Node` 中是否存在 `alsa_playback.carplay-allplay`、`TDM-playback`。
    - 再查 `/tmp/allplay-tesla/supervisor.log` 是否出现 `peer_closed` 或 `frames=0`。
    - 最后查 `DISPLAY=:0.0 xwininfo -id 0x800001 -stats`（未切到前台时 `y=-1020` 属正常）。
+5. **禁止抢占 `_ALLPLAY_TOUCH_V1` 后不恢复**：
+   - 后续游戏触控桥不得在 AllPlay 共存运行期间永久抢占 `_ALLPLAY_TOUCH_V1` Selection；若实验性测试曾接管 `AllPlayView` 触摸所有权，必须在停车收尾时安全执行 `sh /tmp/allplay-tesla/restart_media.sh`（或走独立视图/专用协议），并复核 `XGetSelectionOwner("_ALLPLAY_TOUCH_V1") == 0x800001`。
+   - 车辆行驶状态下严禁重启 `carplay-view`、`allplay` 或任何可能触发媒体/界面重连的守护进程。
