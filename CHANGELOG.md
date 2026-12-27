@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased — desktop controller acceptance
+- 新增独立普通 PC 双手柄验收工具；不配对、不重连、不写入输入设备，不证明真实游戏或车辆。
+- 增加双实例独立输入、断开后清空旧状态、重连后新输入、重复设备事件和替身适配器回归。
+
 ## Unreleased — portable catalog and reproducible performance reporting
 - 游戏库解析不再静默截断路径或数字，长 UTF-8 游戏名称不截断到残缺字符；读取结果稳定排序。
 - 新增离线帧率日志汇总，保留阶段切换窗口，报告样本帧数、时长、近似加权 FPS 和最差帧时间，不伪造全局分位数。

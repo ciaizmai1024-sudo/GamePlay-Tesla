@@ -107,6 +107,10 @@ GamePlay-Tesla/
 
 在普通电脑上执行 `python3 scripts/summarize_fps.py experiments/games/ittakestwo/fsr_*_fps.log`，可复查各阶段窗口的帧数、近似加权平均帧率及最差帧时间。分屏操控每档只有约 16 秒数据，不能代表长稳或物理屏幕实际输出；详见 [离线日志核验](docs/OFFLINE_FPS_SUMMARY.md) 。
 
+### 普通电脑双手柄验收
+
+新增独立、只读的桌面手柄输入检查工具，不依赖运行游戏或车辆。普通 PC 安装 Pygame 2 后，可按 [桌面双手柄验收说明](docs/DESKTOP_CONTROLLER_CHECK.md) 记录两个 OS 输入实例的独立按键、轴移动和一次人工断开/重新连接。CI 只使用替身数据，未证明实体手柄或游戏内输入。
+
 ## 核心文档索引
 
 - [docs/INSTALL_GAMEPLAY_VIEW.md](docs/INSTALL_GAMEPLAY_VIEW.md) — `GamePlayView` 构建、安装、持久化硬盘与删除游戏指南
