@@ -110,12 +110,25 @@ static void start_session(host_state_t *st) {
     }
 }
 
-static void run_storage_cmd(host_state_t *st, const char *action, uint64_t appid) {
-    if (!st->storage_script[0]) return;
-    char idbuf[32];
+static void derive_library_root(const char *steamapps_dir, char *out, size_t sz) {
+    snprintf(out, sz, "%s", steamapps_dir);
+    size_t len = strlen(out);
+    while (len > 1 && out[len - 1] == '/') out[--len] = '\0';
+    const char *suffix = "/steamapps";
+    size_t slen = strlen(suffix);
+    if (len > slen && strcmp(out + len - slen, suffix) == 0) {
+        out[len - slen] = '\0';
+    }
+}
+
+static int run_storage_cmd(host_state_t *st, const char *action, uint64_t appid) {
+    if (!st->storage_script[0]) return -1;
+    char idbuf[32], lib_root[256];
     snprintf(idbuf, sizeof(idbuf), "%llu", (unsigned long long)appid);
+    derive_library_root(st->steamapps_dir, lib_root, sizeof(lib_root));
     pid_t pid = fork();
     if (pid == 0) {
+        setenv("GPT_STEAM_LIBRARY", lib_root, 1);
         if (strcmp(action, "delete") == 0) {
             execl(st->storage_script, st->storage_script, "delete", idbuf, "--yes", (char *)NULL);
         } else {
@@ -123,18 +136,22 @@ static void run_storage_cmd(host_state_t *st, const char *action, uint64_t appid
         }
         _exit(127);
     }
-    if (pid > 0 && strcmp(action, "delete") == 0) {
+    if (pid < 0) return -1;
+    if (strcmp(action, "delete") == 0) {
         int status = 0;
-        waitpid(pid, &status, 0);
-        if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+        pid_t r = -1;
+        do { r = waitpid(pid, &status, 0); } while (r < 0 && errno == EINTR);
+        int ok = (r == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+        if (ok) {
             snprintf(st->status_msg, sizeof(st->status_msg), "Deleted AppID %s", idbuf);
         } else {
             snprintf(st->status_msg, sizeof(st->status_msg), "Delete failed for AppID %s", idbuf);
         }
         refresh_library(st);
-    } else if (pid > 0) {
-        snprintf(st->status_msg, sizeof(st->status_msg), "Launched AppID %s", idbuf);
+        return ok ? 0 : -1;
     }
+    snprintf(st->status_msg, sizeof(st->status_msg), "Launched AppID %s", idbuf);
+    return 0;
 }
 
 static void draw_rect(host_state_t *st, int x, int y, int w, int h, unsigned long fill, unsigned long border) {
@@ -157,15 +174,15 @@ static void render(host_state_t *st) {
     // Top 48px toolbar
     draw_rect(st, 0, 0, st->width, GPT_TOOLBAR_HEIGHT, 0x1E293B, 0x334155);
 
-    const char *mode_lbl = st->fullscreen ? "[ Side Panel ]" : "[ Fullscreen ]";
-    draw_rect(st, 10, 6, 130, 36, st->fullscreen ? 0x0284C7 : 0x334155, 0x475569);
-    draw_text(st, 22, 29, mode_lbl, 0xF8FAFC);
+    const char *mode_lbl = st->fullscreen ? "Side Panel" : "Fullscreen";
+    draw_rect(st, 10, 6, 140, 36, st->fullscreen ? 0x0284C7 : 0x334155, 0x475569);
+    draw_text(st, 34, 29, mode_lbl, 0xF8FAFC);
 
-    draw_rect(st, 150, 6, 100, 36, !st->tab_library ? 0x0284C7 : 0x334155, 0x475569);
-    draw_text(st, 174, 29, "Steam", 0xF8FAFC);
+    draw_rect(st, 160, 6, 100, 36, !st->tab_library ? 0x0284C7 : 0x334155, 0x475569);
+    draw_text(st, 187, 29, "Steam", 0xF8FAFC);
 
-    draw_rect(st, 260, 6, 110, 36, st->tab_library ? 0x0284C7 : 0x334155, 0x475569);
-    draw_text(st, 282, 29, "Library", 0xF8FAFC);
+    draw_rect(st, 270, 6, 110, 36, st->tab_library ? 0x0284C7 : 0x334155, 0x475569);
+    draw_text(st, 294, 29, "Library", 0xF8FAFC);
 
     // Free space indicator
     struct statvfs vfs;
@@ -176,7 +193,7 @@ static void render(host_state_t *st) {
         fmt_bytes((uint64_t)vfs.f_blocks * (uint64_t)vfs.f_frsize, tbuf, sizeof(tbuf));
         snprintf(space_lbl, sizeof(space_lbl), "Free: %s / %s", fbuf, tbuf);
     }
-    draw_text(st, 390, 29, space_lbl, 0x94A3B8);
+    draw_text(st, 400, 29, space_lbl, 0x94A3B8);
 
     // Right-aligned Close button
     int close_x = st->width - 106;
@@ -229,21 +246,23 @@ static void apply_mode(host_state_t *st, int want_full) {
     st->height = st->fullscreen ? GPT_FULL_HEIGHT : GPT_SIDE_HEIGHT;
     XResizeWindow(st->dpy, st->win, (unsigned int)st->width, (unsigned int)st->height);
     if (!st->tab_library) start_session(st);
+    else snprintf(st->status_msg, sizeof(st->status_msg),
+                  st->fullscreen ? "Fullscreen Library (1920x1200)" : "Side Panel Library (1180x1020)");
     render(st);
 }
 
 static void handle_click(host_state_t *st, int x, int y) {
     if (y >= 6 && y <= 42) {
-        if (x >= 10 && x <= 140) {
+        if (x >= 10 && x <= 150) {
             apply_mode(st, !st->fullscreen);
             return;
         }
-        if (x >= 150 && x <= 250) {
+        if (x >= 160 && x <= 260) {
             st->tab_library = 0;
             render(st);
             return;
         }
-        if (x >= 260 && x <= 370) {
+        if (x >= 270 && x <= 380) {
             st->tab_library = 1;
             refresh_library(st);
             render(st);
@@ -318,12 +337,17 @@ static void handle_ipc(host_state_t *st, int cfd) {
         st->tab_library = 1; refresh_library(st); render(st);
         snprintf(resp, sizeof(resp), "OK tab=library games=%d\n", st->game_count);
     } else if (strcmp(cmd, "park 1") == 0) {
-        st->park_confirmed = 1; render(st);
+        st->park_confirmed = 1;
+        snprintf(st->status_msg, sizeof(st->status_msg), "Park confirmed: Fullscreen FSR 1.0 allowed");
+        render(st);
         snprintf(resp, sizeof(resp), "OK park=1\n");
     } else if (strcmp(cmd, "park 0") == 0) {
         st->park_confirmed = 0;
         if (st->fullscreen) apply_mode(st, 0);
-        else render(st);
+        else {
+            snprintf(st->status_msg, sizeof(st->status_msg), "Park cleared: Side Panel only");
+            render(st);
+        }
         snprintf(resp, sizeof(resp), "OK park=0\n");
     } else if (strcmp(cmd, "close") == 0) {
         g_stop = 1;
@@ -332,8 +356,8 @@ static void handle_ipc(host_state_t *st, int cfd) {
         char *end = NULL;
         unsigned long long appid = strtoull(cmd + 7, &end, 10);
         if (appid > 0 && end && *end == '\0') {
-            run_storage_cmd(st, "delete", (uint64_t)appid);
-            snprintf(resp, sizeof(resp), "OK %s\n", st->status_msg);
+            int rc = run_storage_cmd(st, "delete", (uint64_t)appid);
+            snprintf(resp, sizeof(resp), "%s %s\n", rc == 0 ? "OK" : "ERR", st->status_msg);
         } else {
             snprintf(resp, sizeof(resp), "ERR invalid_appid\n");
         }
@@ -392,7 +416,6 @@ int main(int argc, char **argv) {
 
     signal(SIGINT, on_sig);
     signal(SIGTERM, on_sig);
-    signal(SIGCHLD, SIG_IGN);
 
     st.dpy = XOpenDisplay(NULL);
     if (!st.dpy) {
@@ -414,6 +437,10 @@ int main(int argc, char **argv) {
     XStoreName(st.dpy, st.win, GPT_VIEW_WINDOW_NAME);
     XSelectInput(st.dpy, st.win, ExposureMask | ButtonPressMask | ButtonReleaseMask | StructureNotifyMask);
     st.gc = XCreateGC(st.dpy, st.win, 0, NULL);
+    XFontStruct *font = XLoadQueryFont(st.dpy, "9x15bold");
+    if (!font) font = XLoadQueryFont(st.dpy, "9x15");
+    if (!font) font = XLoadQueryFont(st.dpy, "fixed");
+    if (font) XSetFont(st.dpy, st.gc, font->fid);
     Atom touch_atom = XInternAtom(st.dpy, GPT_TOUCH_ATOM, False);
     XSetSelectionOwner(st.dpy, touch_atom, st.win, CurrentTime);
     XMapRaised(st.dpy, st.win);
@@ -453,9 +480,12 @@ int main(int argc, char **argv) {
                 close(cfd);
             }
         }
+        // Reap exited background children without breaking waitpid() in delete/stop paths.
+        while (waitpid(-1, NULL, WNOHANG) > 0) {}
     }
 
     stop_session(&st);
+    if (font) XFreeFont(st.dpy, font);
     if (st.listen_fd >= 0) {
         close(st.listen_fd);
         unlink(st.sock_path);
