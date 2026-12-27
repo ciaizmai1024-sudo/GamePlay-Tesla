@@ -22,8 +22,7 @@ Commands:
   umount                    Unmount loopback image cleanly [root]
   list                      List installed Steam games (human-readable)
   list-tsv                  List installed Steam games (appid<TAB>name<TAB>size_bytes<TAB>installdir)
-  delete <APPID> [--yes] [--force]
-                            Safely delete game manifest + common/<installdir> inside steamapps/
+  delete <APPID>            Disabled: use Steam's own uninstall and verify backups
   launch <APPID>            Request running Steam client to launch AppID
 EOF
 }
@@ -44,15 +43,6 @@ read_acf_field() {
   awk -v k="$key" -F'"' '$2 == k {print $4; exit}' "$file"
 }
 
-safe_installdir() {
-  d="$1"
-  [ -n "$d" ] || return 1
-  case "$d" in
-    /*|*..*|*/*|*\\*) return 1 ;;
-  esac
-  return 0
-}
-
 cmd_status() {
   echo "IMG_PATH=$IMG_PATH"
   echo "MOUNT_POINT=$MOUNT_POINT"
@@ -62,11 +52,14 @@ cmd_status() {
     ls -lh "$IMG_PATH"
   fi
   if [ -d "$LIBRARY_ROOT" ]; then
+    echo "LIBRARY_FILESYSTEM (logical mounted filesystem):"
     df -h "$LIBRARY_ROOT"
   fi
   parent_dir=$(dirname "$IMG_PATH")
   if [ -d "$parent_dir" ]; then
+    echo "BACKING_FILESYSTEM (physical free space for image):"
     df -h "$parent_dir"
+    echo "Sparse image capacity is not a guarantee of physical free space."
   fi
 }
 
@@ -145,52 +138,11 @@ cmd_list() {
 }
 
 cmd_delete() {
-  appid="${1:-}"
-  shift || true
-  confirmed=0
-  force=0
-  for a in "$@"; do
-    case "$a" in
-      --yes) confirmed=1 ;;
-      --force) force=1 ;;
-      *) echo "Unknown flag: $a" >&2; exit 2 ;;
-    esac
-  done
-  case "$appid" in
-    ''|*[!0-9]*) echo "ERROR: AppID must be numeric" >&2; exit 2 ;;
-  esac
-  if [ "$appid" = "228980" ] && [ "$force" != "1" ]; then
-    echo "REFUSED: AppID 228980 is Steamworks Common Redistributables (pass --force to delete)." >&2
-    exit 3
-  fi
-  acf="$STEAMAPPS/appmanifest_${appid}.acf"
-  [ -f "$acf" ] || { echo "ERROR: manifest not found: $acf" >&2; exit 1; }
-  idir=$(read_acf_field "$acf" "installdir")
-  name=$(read_acf_field "$acf" "name")
-  if ! safe_installdir "$idir"; then
-    echo "ERROR: unsafe installdir '$idir' in $acf" >&2
-    exit 1
-  fi
-  common_real=$(cd "$STEAMAPPS/common" 2>/dev/null && pwd -P) || { echo "ERROR: missing $STEAMAPPS/common" >&2; exit 1; }
-  target="$common_real/$idir"
-  # Refuse deleting symlinks that escape steamapps/common
-  if [ -L "$target" ]; then
-    resolved=$(readlink -f "$target" 2>/dev/null || echo "")
-    case "$resolved" in
-      "$common_real"/*) ;;
-      *) echo "ERROR: refusing symlink target outside steamapps/common: $target -> $resolved" >&2; exit 1 ;;
-    esac
-  fi
-  if [ "$confirmed" != "1" ]; then
-    echo "About to delete AppID $appid (${name:-unknown}):"
-    echo "  Manifest: $acf"
-    echo "  Folder:   $target"
-    echo "Re-run with --yes to confirm."
-    exit 2
-  fi
-  [ -e "$target" ] || [ -L "$target" ] && rm -rf -- "$target"
-  rm -f -- "$acf" "$STEAMAPPS/shadercache/$appid" 2>/dev/null || rm -rf -- "$STEAMAPPS/shadercache/$appid"
-  echo "Deleted AppID $appid (${name:-unknown}). Steam credentials and saves were preserved."
+  # A game may have local saves in its installation directory. External
+  # deletion cannot confirm that Steam has stopped writing or synced saves.
+  # Fail closed until a supported uninstall workflow can guarantee this.
+  echo "REFUSED: direct game deletion is disabled. Back up saves and use Steam's uninstall feature." >&2
+  return 3
 }
 
 cmd_launch() {

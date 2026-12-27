@@ -37,7 +37,12 @@ public:
     ActiveTab tab() const { return tab_; }
 
     // Default when opening GamePlay from the app bar: Side panel showing Steam login UI.
-    void open_default(const LayoutContext &) {
+    void open_default(const LayoutContext &ctx) {
+        // Both side and full views are unavailable unless safety is confirmed.
+        if (safety_denial(ctx) != FullscreenDenial::Allowed) {
+            close();
+            return;
+        }
         mode_ = ViewMode::Side;
         tab_ = ActiveTab::Steam;
     }
@@ -50,11 +55,8 @@ public:
     void set_tab(ActiveTab t) { tab_ = t; }
 
     FullscreenDenial can_enter_fullscreen(const LayoutContext &ctx) const {
-        if (!ctx.open && mode_ == ViewMode::Closed) return FullscreenDenial::NotOpen;
-        if (ctx.reversing) return FullscreenDenial::Reversing;
-        if (ctx.covered_by_alert) return FullscreenDenial::CoveredByAlert;
-        if (!ctx.park_confirmed) return FullscreenDenial::NotParked;
-        return FullscreenDenial::Allowed;
+        if (!ctx.open || mode_ == ViewMode::Closed) return FullscreenDenial::NotOpen;
+        return safety_denial(ctx);
     }
 
     FullscreenDenial request_mode(ViewMode target, const LayoutContext &ctx) {
@@ -62,36 +64,25 @@ public:
             close();
             return FullscreenDenial::Allowed;
         }
-        if (target == ViewMode::Side) {
-            mode_ = ViewMode::Side;
-            return FullscreenDenial::Allowed;
-        }
         auto denial = can_enter_fullscreen(ctx);
-        if (denial == FullscreenDenial::Allowed) {
-            mode_ = ViewMode::Full;
-        } else if (mode_ == ViewMode::Full) {
-            // Drop back to safe side panel or closed on safety loss.
-            mode_ = ctx.reversing || ctx.covered_by_alert ? ViewMode::Closed : ViewMode::Side;
+        if (denial != FullscreenDenial::Allowed) {
+            close();
+            return denial;
         }
-        return denial;
+        mode_ = target;
+        return FullscreenDenial::Allowed;
     }
 
     FullscreenDenial toggle_fullscreen(const LayoutContext &ctx) {
-        if (mode_ == ViewMode::Full) {
-            mode_ = ViewMode::Side;
-            return FullscreenDenial::Allowed;
-        }
-        return request_mode(ViewMode::Full, ctx);
+        return request_mode(mode_ == ViewMode::Full ? ViewMode::Side : ViewMode::Full, ctx);
     }
 
-    // Enforce parked/reverse safety when vehicle state changes.
+    // Loss of any required safety state closes either view. Never resume
+    // automatically when the state becomes valid again.
     bool enforce_safety(const LayoutContext &ctx) {
-        if (mode_ == ViewMode::Full && can_enter_fullscreen(ctx) != FullscreenDenial::Allowed) {
-            mode_ = (ctx.reversing || ctx.covered_by_alert) ? ViewMode::Closed : ViewMode::Side;
-            return true;
-        }
-        if (mode_ == ViewMode::Side && (ctx.reversing || ctx.covered_by_alert)) {
-            mode_ = ViewMode::Closed;
+        if (mode_ != ViewMode::Closed &&
+            (!ctx.open || safety_denial(ctx) != FullscreenDenial::Allowed)) {
+            close();
             return true;
         }
         return false;
@@ -107,6 +98,12 @@ public:
     }
 
 private:
+    static FullscreenDenial safety_denial(const LayoutContext &ctx) {
+        if (ctx.reversing) return FullscreenDenial::Reversing;
+        if (ctx.covered_by_alert) return FullscreenDenial::CoveredByAlert;
+        if (!ctx.park_confirmed) return FullscreenDenial::NotParked;
+        return FullscreenDenial::Allowed;
+    }
     ViewMode mode_ = ViewMode::Closed;
     ActiveTab tab_ = ActiveTab::Steam;
 };
