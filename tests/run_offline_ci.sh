@@ -27,4 +27,5 @@ if sh scripts/gameplay-uninstall.sh >"$work/uninstall.log" 2>&1; then
 fi
 grep -q 'automatic uninstall is disabled' "$work/uninstall.log"
 python3 tests/test_summarize_fps.py
+python3 tests/test_desktop_controller_check.py
 echo "Portable offline checks passed"
