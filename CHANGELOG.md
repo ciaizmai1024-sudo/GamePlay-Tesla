@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased — portable catalog and reproducible performance reporting
+- 游戏库解析不再静默截断路径或数字，长 UTF-8 游戏名称不截断到残缺字符；读取结果稳定排序。
+- 新增离线帧率日志汇总，保留阶段切换窗口，报告样本帧数、时长、近似加权 FPS 和最差帧时间，不伪造全局分位数。
+- 将统计和解析回归加入既有普通及 ASan/UBSan CI。未改变原车集成或游戏运行时。
+
 ## Unreleased — safety guards and offline CI
 - 纯布局策略在驻车未确认、倒车或告警时关闭任何游戏视图；仅离线验证，未证明实车安全门控。
 - 停用直接删除游戏及自动磁盘清除、全局结束进程；使用受支持的卸载和存储管理，先备份。

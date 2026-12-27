@@ -103,6 +103,10 @@ GamePlay-Tesla/
 
 本次安全策略只在纯布局组件中验证：驻车状态未确认、倒车或告警时关闭两种游戏视图。它不能证明现有车机集成能获得可靠、持续的受支持安全状态；在这点得到确认前不要部署到车辆上。自动卸载和直接游戏删除暂时停用。详情见 [安全修复范围](docs/OFFLINE_SAFETY_REVIEW.md)。
 
+### 可复查的历史性能数据
+
+在普通电脑上执行 `python3 scripts/summarize_fps.py experiments/games/ittakestwo/fsr_*_fps.log`，可复查各阶段窗口的帧数、近似加权平均帧率及最差帧时间。分屏操控每档只有约 16 秒数据，不能代表长稳或物理屏幕实际输出；详见 [离线日志核验](docs/OFFLINE_FPS_SUMMARY.md) 。
+
 ## 核心文档索引
 
 - [docs/INSTALL_GAMEPLAY_VIEW.md](docs/INSTALL_GAMEPLAY_VIEW.md) — `GamePlayView` 构建、安装、持久化硬盘与删除游戏指南
