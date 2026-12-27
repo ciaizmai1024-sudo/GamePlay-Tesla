@@ -109,14 +109,15 @@ static unsigned long remote_call(pid_t tid, const struct user_regs_struct *save,
 }
 
 int main(int argc, char **argv) {
-    if (argc != 5) {
-        fprintf(stderr, "Usage: %s PID LIBC_DLOPEN_OFF LIB_PATH SYMBOL_OFF\n", argv[0]);
+    if (argc < 5 || argc > 6) {
+        fprintf(stderr, "Usage: %s PID LIBC_DLOPEN_OFF LIB_PATH SYMBOL_OFF [LIBC_DLERROR_OFF]\n", argv[0]);
         return 2;
     }
     pid_t pid = (pid_t)strtol(argv[1], NULL, 10);
     unsigned long dlopen_off = strtoul(argv[2], NULL, 0);
     const char *lib_path = argv[3];
     unsigned long sym_off = strtoul(argv[4], NULL, 0);
+    unsigned long dlerror_off = argc > 5 ? strtoul(argv[5], NULL, 0) : 0;
     if (pid <= 1 || !lib_path[0] || strlen(lib_path) > 240) {
         fprintf(stderr, "Invalid arguments\n");
         return 2;
@@ -128,7 +129,7 @@ int main(int argc, char **argv) {
     struct user_regs_struct save;
     if (ptrace(PTRACE_GETREGS, pid, 0, &save) < 0) die("GETREGS save");
 
-    unsigned long libc_base = find_lib_base(pid, "libc.so");
+    unsigned long libc_base = find_lib_base(pid, "/libc.so.6");
     if (!libc_base) libc_base = find_lib_base(pid, "libc-");
     if (!libc_base) {
         fprintf(stderr, "libc base not found in pid %d\n", pid);
@@ -136,15 +137,50 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    // Reserve aligned scratch space below the interrupted stack red zone.
-    unsigned long scratch = (save.rsp - 512UL) & ~15UL;
-    unsigned long str_addr = scratch - 256UL;
+    unsigned long sstart = 0, send = 0;
+    {
+        char mp[64];
+        snprintf(mp, sizeof(mp), "/proc/%d/maps", pid);
+        FILE *mf = fopen(mp, "r");
+        char ln[1024];
+        while (mf && fgets(ln, sizeof(ln), mf)) {
+            if (strstr(ln, "[stack]")) {
+                sscanf(ln, "%lx-%lx", &sstart, &send);
+                break;
+            }
+        }
+        if (mf) fclose(mf);
+    }
+
+    // Reserve aligned scratch space well below the interrupted stack red zone.
+    // x86_64 SysV ABI requires rsp % 16 == 8 on function entry (after call pushes return addr).
+    unsigned long scratch16 = (save.rsp - 0x2000UL) & ~0xfUL;
+    if (!sstart || scratch16 < sstart + 0x100UL) {
+        scratch16 = (sstart + 0x100UL + 0xfUL) & ~0xfUL;
+    }
+    unsigned long scratch = scratch16 - 8UL;
+    unsigned long str_addr = scratch + 0x408UL;
     mem_write(pid, str_addr, lib_path, strlen(lib_path) + 1);
 
     unsigned long handle = remote_call(pid, &save, libc_base + dlopen_off, str_addr, 0x102 /* RTLD_NOW|RTLD_GLOBAL */, scratch);
     fprintf(stderr, "gameplay_ptrace_call: dlopen(%s) = 0x%lx\n", lib_path, handle);
     int rc = 1;
-    if (handle) {
+    if (!handle && dlerror_off) {
+        unsigned long mp = remote_call(pid, &save, libc_base + dlerror_off, 0, 0, scratch);
+        if (mp) {
+            char mb[512];
+            size_t i = 0;
+            for (; i < sizeof(mb) - 1; ++i) {
+                errno = 0;
+                long w = ptrace(PTRACE_PEEKDATA, pid, (void *)(mp + i), 0);
+                if (w == -1 && errno) break;
+                mb[i] = (char)(w & 0xff);
+                if (!mb[i]) break;
+            }
+            mb[i] = '\0';
+            fprintf(stderr, "gameplay_ptrace_call: dlerror = %s\n", mb);
+        }
+    } else if (handle) {
         const char *needle = strrchr(lib_path, '/');
         needle = needle ? needle + 1 : lib_path;
         unsigned long mod_base = find_lib_base(pid, needle);

@@ -80,13 +80,21 @@ void GamePlayWaker4::attempt() {
     }
 
     const QString name = QString::fromLatin1(GPT_APP_NAME);
+    int count = theAppManager->getAppCount();
     AppInfo *ai = theAppManager->getApp(name);
+    logf("attempt %d: count=%d ai=%p", s_attempts, count, static_cast<void *>(ai));
     if (!ai) {
         theCenterDisplay->discoverApps(false);
         ai = theAppManager->getApp(name);
+        if (!ai) {
+            // AppManager skips re-scanning once initialized; rescan with force=true.
+            theCenterDisplay->discoverApps(true);
+            ai = theAppManager->getApp(name);
+        }
+        count = theAppManager->getAppCount();
+        logf("after discoverApps count=%d ai=%p", count, static_cast<void *>(ai));
     }
     if (!ai) {
-        logf("attempt %d: %s not discovered yet", s_attempts, GPT_APP_NAME);
         QTimer::singleShot(2000, this, SLOT(attempt()));
         return;
     }
