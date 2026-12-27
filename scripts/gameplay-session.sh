@@ -61,7 +61,7 @@ else
   PW_DIR="/nonexistent"
 fi
 
-STEAM_ARGS="-no-friendsui -cef-disable-gpu -cef-disable-sandbox -noverifyfiles -nobootstrapupdate -skipinitialbootstrap -language schinese"
+STEAM_ARGS="-nocrashdialog -nocrashmonitor -no-friendsui -cef-disable-gpu -cef-disable-sandbox -noverifyfiles -nobootstrapupdate -skipinitialbootstrap -language schinese"
 [ "$SILENT" = "1" ] && STEAM_ARGS="-silent $STEAM_ARGS"
 
 INNER="$LOG_DIR/inner_steam_session.sh"
