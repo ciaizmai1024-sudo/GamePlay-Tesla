@@ -1,0 +1,6 @@
+# Reference interoperability GNU Build IDs for AMD CN 2026.26.200.11.
+# GamePlayView refuses to initialize if the loaded host libraries do not match.
+# Replace these values in your own build if targeting a different firmware version.
+GPT_QTCAR_GUI_BUILD_ID=c21fcac2164ca9884cc31bef9b8083fc172442c0
+GPT_QTCAR_FRAMEWORK_BUILD_ID=53113154a44b964212a9d756792645ac682ded0b
+GPT_QTCAR_QTCORE_BUILD_ID=118ff227547a3546149b26cb24839423503523a1

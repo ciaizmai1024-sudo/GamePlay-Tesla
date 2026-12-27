@@ -1,0 +1,3 @@
+# Reference interoperability layout constants for AMD CN 2026.26.200.11.
+# Contains numeric offsets only; no proprietary firmware files are distributed.
+GPT_VIEW_SIZE=0x968

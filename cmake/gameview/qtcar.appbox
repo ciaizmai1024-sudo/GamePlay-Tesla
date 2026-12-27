@@ -1,0 +1,6 @@
+# Reference interoperability offsets for runtime tmpfs app registration
+# on AMD CN 2026.26.200.11 (values match community interoperability research).
+GPT_LIBC_DLOPEN_OFFSET=0x8f720
+GPT_LIBC_DLERROR_OFFSET=0x8efc0
+# Resolved dynamically at install time via nm -D / readelf if available.
+GPT_SCHEDULE_OFFSET=0x2790

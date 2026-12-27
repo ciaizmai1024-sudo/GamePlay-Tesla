@@ -1,59 +1,107 @@
-# GamePlay-Tesla
+<p align="center">
+  <img src="assets/gameplay.png" width="112" alt="GamePlay-Tesla 原创图标">
+</p>
 
-在国产特斯拉 Model Y（2022 AMD 车机，Ryzen Embedded V1807F / Radeon Vega 11）上构建独立的本地游戏运行平台，首要目标是在车机本地运行正版 Windows PC 版《双人成行》（It Takes Two），支持双手柄同屏合作。
+<h1 align="center">GamePlay-Tesla</h1>
 
-> **状态声明**：本项目当前处于本地研发与验证阶段，**尚未连接或修改任何实车**。所有实车硬件/系统参数均来源于此前实车记录，在 Phase 1 诊断工具上车复核前均标记为待核实状态。
+<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）</p>
 
-## 设计原则
+<p align="center">
+  <a href="#功能特性">功能</a> ·
+  <a href="#实车基准结果">实测数据</a> ·
+  <a href="#安装与使用">安装</a> ·
+  <a href="#版权与法律声明">版权与合规</a> ·
+  <a href="docs/INSTALL_GAMEPLAY_VIEW.md">详细安装指南</a>
+</p>
 
-- 不采用远程串流、云游戏或外接计算机方案。
-- 不修改原厂内核、boot、rootfs、A/B 分区或 `allplay-tesla` 仓库。
-- 使用独立目录、独立 `WINEPREFIX` 与非特权用户运行游戏。
-- 复用 [allplay-tesla](https://github.com/ciaizmai1024-sudo/allplay-tesla) 的工程经验（进程监督、X11 窗口生命周期、驻车状态门控、诊断导出、PPID-1 白名单、回滚设计）。
-- 所有验收结论区分 `PASS` / `FAIL` / `BLOCKED` / `NOT_TESTED`，不将本地模拟结果冒充实车结论。
+---
+
+> [!IMPORTANT]
+> - **需要 Root 权限**：部署 `GamePlayView` 应用栏插件及挂载持久化游戏镜像需要你对自有车机**已具备合法 `root` 权限**。**本项目不提供、不指导任何获取 `root`、越狱或漏洞利用的方法**。
+> - **独立非官方项目**：本项目与 Tesla, Inc.、Valve Corporation、Hazelight Studios 或 EA 无任何隶属或授权关系。**不包含**任何 OTA 屏蔽、地理围栏解除、固件破解、Qt 头文件、Steam 客户端、商业 DLL 或游戏本体。
+> - **仅限安全驻车（P 档）使用**：严禁在行驶中使用游戏画面或开启全屏模式。完整法律声明见 [DISCLAIMER.md](DISCLAIMER.md)。
+
+## 项目简介
+
+**GamePlay-Tesla** 在国产 Tesla Model Y（2022 AMD，Ryzen Embedded V1807F / `RADV RAVEN` / Mesa `25.0.7` / `1920×1200` `16:10` / `Linux 5.4.302-INFOZ`，`IA32_EMULATION=n`、`USER_NS=n`）上构建**纯 64 位、零 `rootfs` 改动、无串流/云游戏**的本地游戏运行底座，并提供仿照 `allplay-tesla` 设计的独立应用栏入口 **GamePlayView**。
+
+## 功能特性
+
+- **独立应用栏入口（`GamePlayView`）**：基于 `tmpfs`（`/usr/tesla/UI/apps/GamePlayView/`）注册，独立于 `AllPlayView`，不修改原厂 `rootfs`、不设开机自启；加载前校验宿主 GNU Build ID。
+- **侧屏 / 全屏 / 关闭**：
+  - 点击图标**默认以 `1180×1020` 侧屏打开**（保留原厂顶栏与底栏）；
+  - 驻车 P 档确认后可切换 **`1920×1200` 全屏**（默认 `960×600 → 1920×1200` AMD FSR 1.0 零黑边，精确 `2.00×` 放大）；
+  - 一键 **`Close`** 优雅退出 `gamescope`、Steam、游戏与 `wineserver`，保留登录凭证与已下载游戏。
+- **默认打开 Steam 登录界面**：在统一的 **`gamescope :1`** 会话内托管 Windows x64 `steam.exe`、`explorer.exe` 和启动的游戏，从根源消除跨显示 `BadWindow (0x1200003)`、`VK_SUBOPTIMAL_KHR` 和 `lock_display_devices` 报错。
+- **持久化硬盘游戏下载与删除**：通过 `/opt/games/usr/gameplay-games.img` 稀疏 ext4 镜像（利用加密 TLC 分区 `154.9 GB` 可用空间，带 `exec` 权限，不碰 `/mnt/usb` 行车记录仪）供 Steam 直接下载游戏；内置 `gameplay-storage.sh` 与图形化 **Library** 页支持查看剩余空间、启动、二次确认安全删除。
+- **纯 64 位运行时**：自研 Wine 11.0 WoW64 LDT 补丁绕过 `CONFIG_IA32_EMULATION=n`，运行正版《双人成行》实测 `PE32_COUNT = 0`。
+
+## 实车基准结果（《双人成行》3D 双人分屏 `gamescope` FSR 1.0）
+
+| 模式（`sharp=6`） | 内部分辨率 → 输出 | 比例 / 黑边 | 双人分屏操控 FPS 稳态 | GPU（DXVK / sysfs） | 温度 | 报告与日志 |
+| --- | --- | --- | --- | --- | ---: | --- |
+| `gs540_unified` | `960×540 → 1920×1080` | `16:9` / 上下 60px | `59.9–60.1`（均值 `60.0`） | `75% / 86%` | `27.0°C` | [fsr_gs540_16x9_fps.log](experiments/games/ittakestwo/fsr_gs540_16x9_fps.log) |
+| `gs576_16x9` | `1024×576 → 1920×1080` | `16:9` / 上下 60px | `59.6–60.4`（均值 `60.0`） | `81% / 94%` | `27.0°C` | [fsr_gs576_16x9_fps.log](experiments/games/ittakestwo/fsr_gs576_16x9_fps.log) |
+| **`gs600_16x10`（推荐）** | **`960×600 → 1920×1200`** | **`16:10` / 零黑边** | **`59.9–60.5`（均值 `60.1`）** | **`79% / 88%`** | **`27.0°C`** | [fsr_gs600_16x10_fps.log](experiments/games/ittakestwo/fsr_gs600_16x10_fps.log) |
+| **`gs640_16x10`（高画质）** | **`1024×640 → 1920×1200`** | **`16:10` / 零黑边** | **`59.9–60.1`（均值 `60.0`）** | **`83% / 93%`** | **`28.0°C`** | [fsr_gs640_16x10_fps.log](experiments/games/ittakestwo/fsr_gs640_16x10_fps.log) |
+
+> 注：以上 FSR 数据采集于停放熄屏状态（`libsnap_icd.so` 离屏抓取 FSR 前交换链），所有 4 档均实现 `SUBOPTIMAL=0`、`LOCK_DISP=0`、`STEAM_READY=1`。亮屏 P 档物理显示叠加层级、`--audio-game` 出声与长时重负载章节温升仍标注为 `NOT_TESTED`。
+
+## 安装与使用（摘要）
+
+完整步骤见 [docs/INSTALL_GAMEPLAY_VIEW.md](docs/INSTALL_GAMEPLAY_VIEW.md)。
+
+```sh
+# 1. 编译宿主机工具与单元测试
+cmake -S . -B build/host -DCMAKE_BUILD_TYPE=Release \
+  -DGPT_BUILD_LAUNCHER=ON -DGPT_BUILD_GAMEVIEW=OFF -DBUILD_TESTING=ON
+cmake --build build/host -j && ctest --test-dir build/host --output-on-failure
+
+# 2. 编译 GamePlayView 插件（需自行提供与固件匹配的 Qt 4.8.7 头文件）
+export QT4_INCLUDE=/path/to/qt4/include
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release \
+  -DGPT_BUILD_LAUNCHER=ON -DGPT_BUILD_GAMEVIEW=ON
+cmake --build build/release -j && cmake --install build/release --prefix dist/gameplay-tesla
+
+# 3. 在已具备 root 权限且安全停放（P 档）的车机上安装到 tmpfs（可选创建 64GB 稀疏游戏盘）
+sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
+
+# 4. 卸载与回滚（保留已下载游戏与 Steam 凭证；加 --purge-disk 同时删除镜像）
+sudo /mnt/steam/steam_verify/bin/gameplay-uninstall.sh
+```
 
 ## 目录结构
 
 ```text
 GamePlay-Tesla/
-├── README.md
-├── CMakeLists.txt
-├── TODO.md / PROGRESS.md / ISSUES.md / CHANGELOG.md
-├── docs/               # 可行性、兼容矩阵、技术路线、各阶段报告
+├── LICENSE / DISCLAIMER.md / NOTICE   # GPL-3.0 许可证、法务与商标免责声明、第三方声明
+├── assets/                            # app.conf 与原创极简几何图标 gameplay.png
+├── cmake/gameview/                    # 纯数值互操作 Build-ID/偏移参考配置
 ├── src/
-│   ├── common/         # 共享工具与 JSON/系统辅助库
-│   ├── diagnostics/    # Phase 1 只读车机兼容性诊断工具
-│   ├── launcher/       # Phase 7 游戏中心启动器（规划）
-│   ├── supervisor/     # 进程守护与驻车门控（规划）
-│   ├── controllers/    # Phase 6 手柄管理（规划）
-│   └── audio/          # 音频桥接（规划）
-├── runtime/
-│   ├── wine/           # 独立 Wine 运行时构建/打包清单
-│   ├── dxvk/           # DXVK 版本与 SHA-256 清单
-│   └── dependencies/   # 第三方依赖与许可证清单
-├── benchmarks/
-│   ├── vulkan/         # 原生 Vulkan 对照基准程序
-│   ├── d3d11/          # Win64 D3D11 测试套件（Triangle/Texture/MultiViewport/Stress）
-│   ├── win32/          # Win32 PE / WoW64 兼容性测试程序
-│   └── win64/          # Win64 PE Hello World 与跨架构启动测试程序
-├── experiments/        # 各阶段实验脚本、配置、结构化 JSON 结果与原始日志
-├── scripts/            # 构建、交叉编译、打包、测试脚本
-├── tests/              # 本地单元测试与集成验证脚本
-├── packaging/          # 独立部署包与卸载/回滚脚本模板
-└── dist/               # 构建产物（Git 忽略）
+│   ├── diagnostics/                   # Phase 1 只读兼容性诊断工具
+│   ├── gameview/                      # GamePlayView QtCar 插件、layout 策略与 tmpfs 注册器
+│   └── launcher/                      # gameplay-host 原生 X11 宿主机与 safe ACF 解析器
+├── scripts/
+│   ├── gameplay-install.sh            # root-only tmpfs 安装与图标注册
+│   ├── gameplay-uninstall.sh          # 安全卸载与回滚
+│   ├── gameplay-session.sh            # 统一 gamescope :1 Steam 登录/全屏 FSR 会话
+│   └── gameplay-storage.sh            # 持久化 ext4 游戏镜像与安全删除管理
+├── docs/                              # 全阶段验证报告与 INSTALL_GAMEPLAY_VIEW.md
+├── benchmarks/ / tests/               # 基准测试与本地单元测试
+└── experiments/                       # 结构化结果与脱敏帧率日志
 ```
 
-## 文档导航
+## 核心文档索引
 
-- [FEASIBILITY.md](docs/FEASIBILITY.md) — Phase 0 可行性分析（含 Wine 11 WoW64 与 `CONFIG_IA32_EMULATION=n` 源码级证据）
-- [COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) — 方案 A/B/C/D 与关键组件兼容性矩阵
-- [TECHNICAL_ROADMAP.md](docs/TECHNICAL_ROADMAP.md) — 分阶段技术路线与验收标准
-- [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — 已知问题与风险清单
-- [PHASE2_REPORT.md](docs/PHASE2_REPORT.md) — Phase 2 DXVK 测试套件本地开发报告
-- [PHASE3_REPORT.md](docs/PHASE3_REPORT.md) — Phase 3 Wine 11 纯 64 位与 WoW64 本地内核验证报告
+- [docs/INSTALL_GAMEPLAY_VIEW.md](docs/INSTALL_GAMEPLAY_VIEW.md) — `GamePlayView` 构建、安装、持久化硬盘与删除游戏指南
+- [docs/ITTAKESTWO_GAMESCOPE_FSR_FULLSCREEN_REPORT.md](docs/ITTAKESTWO_GAMESCOPE_FSR_FULLSCREEN_REPORT.md) — `gamescope` FSR 1.0 全屏 60 FPS 与 `BadWindow` 根治报告
+- [docs/ITTAKESTWO_ABC_OPTIMIZATION_REPORT.md](docs/ITTAKESTWO_ABC_OPTIMIZATION_REPORT.md) — A/B/C 画质与帧率优化对比
+- [docs/ITTAKESTWO_REAL_CAR_FIRST_LAUNCH.md](docs/ITTAKESTWO_REAL_CAR_FIRST_LAUNCH.md) — 《双人成行》实车首次启动与双虚拟手柄验证
+- [docs/STEAM_WIN64_REAL_CAR_REPORT.md](docs/STEAM_WIN64_REAL_CAR_REPORT.md) — Windows x64 Steam 实车验证报告
+- [docs/CAR_AUDIO_ALLPLAY_INCIDENT_2026-12-26.md](docs/CAR_AUDIO_ALLPLAY_INCIDENT_2026-12-26.md) — 音频/转向镜头排查与防复发手册
+- [docs/WINE11_WOW64_IA32_VERIFICATION.md](docs/WINE11_WOW64_IA32_VERIFICATION.md) — Wine 11.0 WoW64 纯 64 位内核验证
 
-## 许可证与合规声明
+## 版权与法律声明
 
-- 本项目自有代码采用 GPL-3.0 许可证（待需要引入 AllPlay 共享组件时保持一致）。
-- 不包含任何游戏本体、商业 DLL、账号凭据、DRM 绕过逻辑。
-- 所有第三方开源依赖记录在 `runtime/dependencies/MANIFEST.md`。
+- 自有代码依据 **[GNU GPL-3.0](LICENSE)** 发布；应用栏 `tmpfs` 插件机制参考了开源项目 [allplay-tesla](https://github.com/ciaizmai1024-sudo/allplay-tesla)（GPL-3.0），并**刻意剔除**了一切 OTA 屏蔽、地理围栏修改及车辆控制拦截功能。
+- 详细商标声明、Root 权限说明、反规避立场、无担保条款与第三方依赖清单见 **[DISCLAIMER.md](DISCLAIMER.md)** 与 **[NOTICE](NOTICE)**。

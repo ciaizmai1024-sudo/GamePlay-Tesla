@@ -1,0 +1,32 @@
+GamePlay-Tesla — Attribution & Third-Party Notices
+===================================================
+
+Copyright (C) 2026 GamePlay-Tesla contributors
+License: GNU General Public License v3.0 (see LICENSE)
+
+Design Inspiration & Original Code
+----------------------------------
+- Original GamePlay-Tesla components (diagnostics, host launcher, safe ACF
+  parser, persistent disk manager, ViewMode layout policy, minimalist icon,
+  documentation, and scripts) are licensed under GPL-3.0.
+- App-bar tmpfs plugin registration architecture draws from the open-source
+  GPL-3.0 project `allplay-tesla` (https://github.com/ciaizmai1024-sudo/allplay-tesla).
+  GamePlay-Tesla intentionally omits OTA blocking, geofence unlocking,
+  steering-wheel interception, and CarPlay protocol code.
+
+External Dependencies (Not Bundled in This Repository)
+------------------------------------------------------
+- Wine 11.0: LGPL-2.1-or-later (user-provided runtime)
+- DXVK 2.7.1 / 3.2.1: zlib/libpng License (user-provided / fetched by scripts)
+- gamescope: BSD-2-Clause (pre-installed on host OS where available)
+- Mesa / RADV: MIT (host OS graphics driver)
+- Qt 4.8.7 headers: LGPL-2.1 (user-supplied at build time; not redistributed)
+- Steam client & games: Proprietary, owned and licensed by Valve Corporation
+  and respective publishers (user-provided from official channels)
+
+Trademarks
+----------
+"Tesla" and "Model Y" are trademarks of Tesla, Inc.
+"Steam" and "Proton" are trademarks of Valve Corporation.
+All other trademarks belong to their respective owners.
+No endorsement or affiliation is implied.

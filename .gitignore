@@ -33,9 +33,18 @@ experiments/**/wineprefix/
 *.pem
 *.p7b
 *.pk8
+*.vdf
+!runtime/tesla-proton/steam-compat/*.vdf
 steamapps/
 ItTakesTwo*
 SteamSetup.exe
+*.ppm
+*.jpg
+*.jpeg
+screenshots/
+.deps/
+qt4-root/
+runtime/tesla-proton/bin/run_as_tesla
 
 # Editor / OS
 .vscode/
