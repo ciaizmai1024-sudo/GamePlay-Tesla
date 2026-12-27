@@ -6,6 +6,7 @@
 
 #include "gameplay_build.h"
 #include "gameplay_protocol.h"
+#include "gameplay_touch.h"
 
 #if !defined(__linux__) || !defined(__x86_64__)
 #error "GamePlayView requires x86_64 Linux"
@@ -73,6 +74,11 @@ DisplayView *LoadPlugin(void *, DisplayView *parent) noexcept {
         // Hide only this app's title header so the 48px GamePlay toolbar sits cleanly inside 1020px.
         static_cast<AppWindow *>(parent)->showControls(false);
         view->autoResizeToParent(QRectF(0.0, 0.0, 100.0, 100.0));
+
+        // Forward QtCar touch signals to gameplay-host via _GAMEPLAY_TOUCH_V1 ClientMessage.
+        auto *obj = reinterpret_cast<QObject *>(view.get());
+        auto *bridge = new gameplay::TouchBridge(obj, obj);
+        bridge->bind();
 
         std::fprintf(stderr, "%s: initialized side-panel container (%dx%d)\n",
                      GPT_VIEW_WINDOW_NAME, GPT_SIDE_WIDTH, GPT_SIDE_HEIGHT);

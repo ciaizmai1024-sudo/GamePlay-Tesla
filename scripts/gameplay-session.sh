@@ -88,8 +88,16 @@ exec "$BASE/wine-11.0/bin/wine" "$BASE/steam/steam.exe" $STEAM_ARGS
 EOI
 chmod 755 "$INNER"
 
-exec /mnt/steam/runtime/bin/run_as_tesla env \
-  DISPLAY=:0.0 HOME="$BASE/home" USER=tesla LOGNAME=tesla \
-  XDG_RUNTIME_DIR="$XDG_DIR" XDG_CACHE_HOME="$BASE/cache" \
-  DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-  /usr/bin/gamescope $GS_FLAGS -- "$INNER"
+if [ "$(id -u)" -eq 0 ]; then
+  exec /mnt/steam/runtime/bin/run_as_tesla env \
+    DISPLAY=:0.0 HOME="$BASE/home" USER=tesla LOGNAME=tesla \
+    XDG_RUNTIME_DIR="$XDG_DIR" XDG_CACHE_HOME="$BASE/cache" \
+    DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
+    /usr/bin/gamescope $GS_FLAGS -- "$INNER"
+else
+  exec env \
+    DISPLAY=:0.0 HOME="$BASE/home" USER=tesla LOGNAME=tesla \
+    XDG_RUNTIME_DIR="$XDG_DIR" XDG_CACHE_HOME="$BASE/cache" \
+    DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
+    /usr/bin/gamescope $GS_FLAGS -- "$INNER"
+fi

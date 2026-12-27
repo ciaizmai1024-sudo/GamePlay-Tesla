@@ -2,6 +2,7 @@
 // Registers an independent GamePlayView icon in tmpfs without modifying rootfs.
 #include "gameplay_sched4.h"
 #include "gameplay_protocol.h"
+#include "gameplay_touch.h"
 #include <QList>
 #include <QSharedPointer>
 #include <QString>
@@ -65,6 +66,37 @@ static void logf(const char *fmt, ...) {
 
 static int s_attempts = 0;
 static bool s_done = false;
+static bool s_touch_bound = false;
+
+static QObject *find_external_view(QObject *root) {
+    if (!root) return 0;
+    if (root->inherits("ExternalInteractiveView")) return root;
+    const QList<QObject *> kids = root->children();
+    for (int i = 0; i < kids.size(); ++i) {
+        if (QObject *found = find_external_view(kids.at(i))) return found;
+    }
+    return 0;
+}
+
+static void ensure_touch_bridge(AppWindow *win) {
+    if (s_touch_bound || !win) return;
+    QObject *view_obj = find_external_view(reinterpret_cast<QObject *>(win));
+    if (!view_obj) {
+        logf("ExternalInteractiveView child not found yet");
+        return;
+    }
+    const QList<QObject *> kids = view_obj->children();
+    for (int i = 0; i < kids.size(); ++i) {
+        if (kids.at(i)->objectName() == QString::fromLatin1("GamePlayTouchBridge")) {
+            s_touch_bound = true;
+            return;
+        }
+    }
+    gameplay::TouchBridge *bridge = new gameplay::TouchBridge(view_obj, view_obj);
+    bridge->setObjectName(QString::fromLatin1("GamePlayTouchBridge"));
+    s_touch_bound = bridge->bind();
+    logf("attached live touch bridge bound=%d", s_touch_bound ? 1 : 0);
+}
 
 void GamePlayWaker4::attempt() {
     if (s_done) return;
@@ -104,6 +136,7 @@ void GamePlayWaker4::attempt() {
         QTimer::singleShot(2000, this, SLOT(attempt()));
         return;
     }
+    ensure_touch_bridge(win);
     theCenterDisplay->addAppView(win, static_cast<AppWidget *>(0));
     AppView *view = theAppViewManager->appByName(name);
     if (!view) {

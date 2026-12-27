@@ -42,6 +42,10 @@ typedef struct {
     char session_script[256];
     char sock_path[128];
     char parent_hex[32];
+    int exit_on_close;
+    int session_closed;
+    int touch_log_count;
+    Window gs_win;
     pid_t session_pid;
     Display *dpy;
     Window root;
@@ -70,6 +74,9 @@ static void refresh_library(host_state_t *st) {
 }
 
 static void stop_session(host_state_t *st) {
+    if (st->gs_win) {
+        st->gs_win = None;
+    }
     if (st->session_pid > 0) {
         kill(-st->session_pid, SIGTERM);
         for (int i = 0; i < 20; ++i) {
@@ -85,9 +92,105 @@ static void stop_session(host_state_t *st) {
     }
 }
 
+static int is_gamescope_window(Display *dpy, Window w) {
+    XClassHint ch;
+    memset(&ch, 0, sizeof(ch));
+    if (!XGetClassHint(dpy, w, &ch)) return 0;
+    int match = (ch.res_class && strcasecmp(ch.res_class, "gamescope") == 0) ||
+                (ch.res_name && strcasecmp(ch.res_name, "gamescope") == 0);
+    if (ch.res_name) XFree(ch.res_name);
+    if (ch.res_class) XFree(ch.res_class);
+    return match;
+}
+
+static void maybe_embed_gamescope(host_state_t *st) {
+    if (st->session_pid <= 0 || st->gs_win != None) return;
+    Window root_ret = None, parent_ret = None, *kids = NULL;
+    unsigned int nkids = 0;
+    if (!XQueryTree(st->dpy, st->root, &root_ret, &parent_ret, &kids, &nkids)) return;
+    for (unsigned int i = 0; i < nkids; ++i) {
+        if (kids[i] == st->win) continue;
+        if (is_gamescope_window(st->dpy, kids[i])) {
+            st->gs_win = kids[i];
+            int ch = st->height - GPT_TOOLBAR_HEIGHT;
+            if (ch < 64) ch = 64;
+            XReparentWindow(st->dpy, st->gs_win, st->win, 0, GPT_TOOLBAR_HEIGHT);
+            XResizeWindow(st->dpy, st->gs_win, (unsigned int)st->width, (unsigned int)ch);
+            if (!st->tab_library && !st->session_closed) {
+                XMapRaised(st->dpy, st->gs_win);
+            } else {
+                XUnmapWindow(st->dpy, st->gs_win);
+            }
+            XFlush(st->dpy);
+            snprintf(st->status_msg, sizeof(st->status_msg), "Steam UI embedded (gamescope :1)");
+            fprintf(stderr, "gameplay-host: embedded gamescope win=0x%lx (%dx%d)\n",
+                    (unsigned long)st->gs_win, st->width, ch);
+            fflush(stderr);
+            break;
+        }
+    }
+    if (kids) XFree(kids);
+}
+
+static void sync_gamescope_visibility(host_state_t *st) {
+    if (!st->gs_win) return;
+    if (!st->tab_library && !st->session_closed) {
+        int ch = st->height - GPT_TOOLBAR_HEIGHT;
+        if (ch < 64) ch = 64;
+        XMoveResizeWindow(st->dpy, st->gs_win, 0, GPT_TOOLBAR_HEIGHT,
+                          (unsigned int)st->width, (unsigned int)ch);
+        XMapRaised(st->dpy, st->gs_win);
+    } else {
+        XUnmapWindow(st->dpy, st->gs_win);
+    }
+    XFlush(st->dpy);
+}
+
+static void forward_mouse_to_gs(host_state_t *st, long phase, int x, int y) {
+    if (!st->gs_win || st->tab_library || st->session_closed) return;
+    int gy = y - GPT_TOOLBAR_HEIGHT;
+    if (gy < 0) return;
+
+    XEvent mev;
+    memset(&mev, 0, sizeof(mev));
+    mev.type = MotionNotify;
+    mev.xmotion.display = st->dpy;
+    mev.xmotion.window = st->gs_win;
+    mev.xmotion.root = st->root;
+    mev.xmotion.x = x;
+    mev.xmotion.y = gy;
+    mev.xmotion.x_root = x;
+    mev.xmotion.y_root = y;
+    mev.xmotion.same_screen = True;
+    mev.xmotion.time = CurrentTime;
+    mev.xmotion.state = (phase == GPT_TOUCH_MOVE || phase == GPT_TOUCH_UP) ? Button1Mask : 0;
+    XSendEvent(st->dpy, st->gs_win, False, PointerMotionMask | Button1MotionMask, &mev);
+
+    if (phase == GPT_TOUCH_DOWN || phase == GPT_TOUCH_UP) {
+        XEvent bev;
+        memset(&bev, 0, sizeof(bev));
+        bev.type = (phase == GPT_TOUCH_DOWN) ? ButtonPress : ButtonRelease;
+        bev.xbutton.display = st->dpy;
+        bev.xbutton.window = st->gs_win;
+        bev.xbutton.root = st->root;
+        bev.xbutton.x = x;
+        bev.xbutton.y = gy;
+        bev.xbutton.x_root = x;
+        bev.xbutton.y_root = y;
+        bev.xbutton.same_screen = True;
+        bev.xbutton.time = CurrentTime;
+        bev.xbutton.button = Button1;
+        bev.xbutton.state = (phase == GPT_TOUCH_UP) ? Button1Mask : 0;
+        XSendEvent(st->dpy, st->gs_win, False,
+                   (phase == GPT_TOUCH_DOWN) ? ButtonPressMask : ButtonReleaseMask, &bev);
+    }
+    XFlush(st->dpy);
+}
+
 static void start_session(host_state_t *st) {
     if (!st->session_script[0]) return;
     stop_session(st);
+    st->session_closed = 0;
     pid_t pid = fork();
     if (pid == 0) {
         setsid();
@@ -106,7 +209,7 @@ static void start_session(host_state_t *st) {
     if (pid > 0) {
         st->session_pid = pid;
         snprintf(st->status_msg, sizeof(st->status_msg),
-                 st->fullscreen ? "Fullscreen FSR 1.0 session active" : "Side panel Steam session active");
+                 st->fullscreen ? "Starting Fullscreen Steam (FSR 1.0)..." : "Starting Steam login UI (gamescope :1)...");
     }
 }
 
@@ -259,21 +362,36 @@ static void handle_click(host_state_t *st, int x, int y) {
         }
         if (x >= 160 && x <= 260) {
             st->tab_library = 0;
+            if (st->session_closed || st->session_pid <= 0) start_session(st);
+            sync_gamescope_visibility(st);
             render(st);
             return;
         }
         if (x >= 270 && x <= 380) {
             st->tab_library = 1;
             refresh_library(st);
+            sync_gamescope_visibility(st);
             render(st);
             return;
         }
         if (x >= st->width - 106 && x <= st->width - 10) {
-            g_stop = 1;
+            if (st->exit_on_close) {
+                g_stop = 1;
+            } else {
+                stop_session(st);
+                st->session_closed = 1;
+                st->tab_library = 0;
+                snprintf(st->status_msg, sizeof(st->status_msg), "Steam closed - tap Steam to reopen");
+                render(st);
+            }
             return;
         }
     }
-    if (!st->tab_library) return;
+    if (!st->tab_library) {
+        forward_mouse_to_gs(st, GPT_TOUCH_DOWN, x, y);
+        forward_mouse_to_gs(st, GPT_TOUCH_UP, x, y);
+        return;
+    }
     if (y >= 64 && y <= 100 && x >= 24 && x <= 134) {
         refresh_library(st);
         snprintf(st->status_msg, sizeof(st->status_msg), "Refreshed (%d games)", st->game_count);
@@ -331,10 +449,13 @@ static void handle_ipc(host_state_t *st, int cfd) {
         apply_mode(st, !st->fullscreen);
         snprintf(resp, sizeof(resp), "OK mode=%s\n", st->fullscreen ? "full" : "side");
     } else if (strcmp(cmd, "tab steam") == 0) {
-        st->tab_library = 0; render(st);
+        st->tab_library = 0;
+        if (st->session_closed || st->session_pid <= 0) start_session(st);
+        sync_gamescope_visibility(st);
+        render(st);
         snprintf(resp, sizeof(resp), "OK tab=steam\n");
     } else if (strcmp(cmd, "tab library") == 0) {
-        st->tab_library = 1; refresh_library(st); render(st);
+        st->tab_library = 1; refresh_library(st); sync_gamescope_visibility(st); render(st);
         snprintf(resp, sizeof(resp), "OK tab=library games=%d\n", st->game_count);
     } else if (strcmp(cmd, "park 1") == 0) {
         st->park_confirmed = 1;
@@ -403,6 +524,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--park-confirmed") == 0) st.park_confirmed = 1;
         else if (strcmp(argv[i], "--fullscreen") == 0) st.fullscreen = 1;
+        else if (strcmp(argv[i], "--exit-on-close") == 0) st.exit_on_close = 1;
         else if (strcmp(argv[i], "--steamapps") == 0 && i + 1 < argc) snprintf(st.steamapps_dir, sizeof(st.steamapps_dir), "%s", argv[++i]);
         else if (strcmp(argv[i], "--storage-script") == 0 && i + 1 < argc) snprintf(st.storage_script, sizeof(st.storage_script), "%s", argv[++i]);
         else if (strcmp(argv[i], "--session-script") == 0 && i + 1 < argc) snprintf(st.session_script, sizeof(st.session_script), "%s", argv[++i]);
@@ -435,6 +557,10 @@ int main(int argc, char **argv) {
                                  (unsigned int)st.width, (unsigned int)st.height,
                                  0, 0, 0x0F172A);
     XStoreName(st.dpy, st.win, GPT_VIEW_WINDOW_NAME);
+    XClassHint ch;
+    ch.res_name = (char *)GPT_VIEW_WINDOW_NAME;
+    ch.res_class = (char *)GPT_VIEW_WINDOW_NAME;
+    XSetClassHint(st.dpy, st.win, &ch);
     XSelectInput(st.dpy, st.win, ExposureMask | ButtonPressMask | ButtonReleaseMask | StructureNotifyMask);
     st.gc = XCreateGC(st.dpy, st.win, 0, NULL);
     XFontStruct *font = XLoadQueryFont(st.dpy, "9x15bold");
@@ -468,8 +594,19 @@ int main(int argc, char **argv) {
                 handle_click(&st, ev.xbutton.x, ev.xbutton.y);
             } else if (ev.type == ClientMessage && ev.xclient.message_type == touch_atom) {
                 long phase = ev.xclient.data.l[0] & 0xff;
+                int tx = (int)ev.xclient.data.l[1];
+                int ty = (int)ev.xclient.data.l[2];
+                if (st.touch_log_count < 20) {
+                    ++st.touch_log_count;
+                    fprintf(stderr, "gameplay-host: touch phase=%ld x=%d y=%d\n", phase, tx, ty);
+                    fflush(stderr);
+                }
                 if (phase == GPT_TOUCH_DOWN) {
-                    handle_click(&st, (int)ev.xclient.data.l[1], (int)ev.xclient.data.l[2]);
+                    if (ty < GPT_TOOLBAR_HEIGHT || st.tab_library) handle_click(&st, tx, ty);
+                    else forward_mouse_to_gs(&st, GPT_TOUCH_DOWN, tx, ty);
+                } else if (phase == GPT_TOUCH_MOVE || phase == GPT_TOUCH_UP) {
+                    if (ty >= GPT_TOOLBAR_HEIGHT && !st.tab_library)
+                        forward_mouse_to_gs(&st, phase, tx, ty);
                 }
             }
         }
@@ -480,8 +617,15 @@ int main(int argc, char **argv) {
                 close(cfd);
             }
         }
+        maybe_embed_gamescope(&st);
         // Reap exited background children without breaking waitpid() in delete/stop paths.
-        while (waitpid(-1, NULL, WNOHANG) > 0) {}
+        pid_t reaped;
+        while ((reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
+            if (reaped == st.session_pid) {
+                st.session_pid = -1;
+                st.gs_win = None;
+            }
+        }
     }
 
     stop_session(&st);
