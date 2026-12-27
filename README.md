@@ -37,7 +37,7 @@
 - **Steam 透明界面与好友邀请**：默认启用 `gameoverlayrenderer64` 与好友界面，工具栏提供 **`Overlay`** 按钮（`Shift + Tab`），透明界面打开时触屏自动切换为鼠标点击。
 - **蓝牙手柄自动重连辅助**：提供 [scripts/gameplay-gamepad.sh](scripts/gameplay-gamepad.sh)（需在已授权蓝牙管理会话运行），针对已配对、受信任的 GameSir-Nova Lite 在搜到后主动连接或补连 HID 输入服务，不影响手机蓝牙。
 - **默认打开 Steam 登录/游戏库界面**：在统一的 **`gamescope :1`** 会话内托管 Windows x64 `steam.exe`、`explorer.exe` 和启动的游戏，从根源消除跨显示 `BadWindow (0x1200003)`、`VK_SUBOPTIMAL_KHR` 和 `lock_display_devices` 报错；预置 CommonRedist 注册表键值避免 32 位安装器阻塞。
-- **持久化内部游戏盘与可用空间显示**：支持利用加密 TLC 分区稀疏 ext4 镜像（实车已扩容至 `150 GiB`，不碰 `/mnt/usb` 行车记录仪）供 Steam 直接下载、更新与删除游戏；工具栏实时显示 `Free: X / Y`，内置 `gameplay-storage.sh` 与图形化 **Library** 页支持多库扫描、启动、二次确认安全删除。
+- **持久化内部游戏盘与可用空间显示**：支持利用加密 TLC 分区稀疏 ext4 镜像（实车已扩容至 `150 GiB`，不碰 `/mnt/usb` 行车记录仪）供 Steam 直接下载、更新与删除游戏；工具栏实时显示 `Free: X / Y`，内置 `gameplay-storage.sh` 与图形化 **Library** 页支持多库扫描及启动；直接删除已暂时停用，备份存档后请使用 Steam 官方卸载。稀疏镜像的逻辑剩余空间不等同于底层实际剩余空间。
 - **纯 64 位运行时**：自研 Wine 11.0 WoW64 LDT 补丁绕过 `CONFIG_IA32_EMULATION=n`，运行正版《双人成行》实测 `PE32_COUNT = 0`，实车迁移至内部磁盘后 `/mnt/usb` 句柄引用为 `0`。
 
 ## 实车基准结果（《双人成行》3D 双人分屏 `gamescope` FSR 1.0）
@@ -70,8 +70,8 @@ cmake --build build/release -j && cmake --install build/release --prefix dist/ga
 # 3. 在已具备 root 权限且安全停放（P 档）的车机上安装到 tmpfs（可选创建 64GB 稀疏游戏盘）
 sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
 
-# 4. 卸载与回滚（保留已下载游戏与 Steam 凭证；加 --purge-disk 同时删除镜像）
-sudo /mnt/steam/steam_verify/bin/gameplay-uninstall.sh
+# 4. 自动卸载和磁盘清除暂时停用，避免误伤共享服务或丢失存档。
+# 先正常退出并备份游戏数据，使用受支持的卸载和存储管理方式。
 ```
 
 ## 目录结构
@@ -87,15 +87,21 @@ GamePlay-Tesla/
 │   └── launcher/                      # gameplay-host 原生 X11 宿主机与 safe ACF 解析器
 ├── scripts/
 │   ├── gameplay-install.sh            # root-only tmpfs 安装与图标注册
-│   ├── gameplay-uninstall.sh          # 安全卸载与回滚
+│   ├── gameplay-uninstall.sh          # 保守退出保护（不自动卸载或清除磁盘）
 │   ├── gameplay-session.sh            # 统一 gamescope :1 Steam 登录/全屏 FSR 会话
 │   ├── gameplay-audio.sh              # 独立 ROLE_GAME 游戏音频通道守护
 │   ├── gameplay-gamepad.sh            # 已配对手柄蓝牙/HID 自动重连辅助
-│   └── gameplay-storage.sh            # 持久化 ext4 游戏镜像与安全删除管理
+│   └── gameplay-storage.sh            # 持久化 ext4 游戏镜像与只读容量报告
 ├── docs/                              # 全阶段验证报告与 INSTALL_GAMEPLAY_VIEW.md
 ├── benchmarks/ / tests/               # 基准测试与本地单元测试
 └── experiments/                       # 结构化结果与脱敏帧率日志
 ```
+
+## 独立离线 CI
+
+`bash tests/run_offline_ci.sh normal` 运行普通测试；`bash tests/run_offline_ci.sh sanitizers` 运行 ASan/UBSan 检查。GitHub Actions 对 push、pull_request 和手动运行执行两种矩阵。范围为纯 C/C++ 单元测试与临时目录下的存储保护测试，不构建、安装或执行车机集成、特权操作或真实车辆测试。
+
+本次安全策略只在纯布局组件中验证：驻车状态未确认、倒车或告警时关闭两种游戏视图。它不能证明现有车机集成能获得可靠、持续的受支持安全状态；在这点得到确认前不要部署到车辆上。自动卸载和直接游戏删除暂时停用。详情见 [安全修复范围](docs/OFFLINE_SAFETY_REVIEW.md)。
 
 ## 核心文档索引
 

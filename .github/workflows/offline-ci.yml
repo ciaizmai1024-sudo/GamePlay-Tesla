@@ -1,0 +1,24 @@
+name: Offline safety and portable tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, sanitizers]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and run portable unit tests
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+        run: bash tests/run_offline_ci.sh "$MODE"

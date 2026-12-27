@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased — safety guards and offline CI
+- 纯布局策略在驻车未确认、倒车或告警时关闭任何游戏视图；仅离线验证，未证明实车安全门控。
+- 停用直接删除游戏及自动磁盘清除、全局结束进程；使用受支持的卸载和存储管理，先备份。
+- 存储状态区分逻辑文件系统与底层文件系统。新增普通和 ASan/UBSan 的 GitHub Actions 离线测试。
+
 ## v0.5.1 (2026-12-27)
 ### 新增与改进
 - **独立车机游戏音频通道**：新增 [scripts/gameplay-audio.sh](scripts/gameplay-audio.sh)，并在 [scripts/gameplay-session.sh](scripts/gameplay-session.sh) 与 [scripts/gameplay-install.sh](scripts/gameplay-install.sh) 中集成；申请并使用车机原生 `ROLE_GAME` 游戏音频路由（`SINK_CABIN`），游戏启动时自动接管、退出后自动释放，不依赖 CarPlay 或其他媒体播放。保留防爆音缓冲配置。
