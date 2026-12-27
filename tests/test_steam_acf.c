@@ -15,6 +15,21 @@ static void write_file(const char *path, const char *body) {
 }
 
 int main(void) {
+    // Normal display names, path sizing and numeric data accuracy.
+    char label[5];
+    gpt_copy_display_name(label, sizeof(label), "甲乙");
+    CHECK(strcmp(label, "甲") == 0);
+    char decoded[5];
+    CHECK(gpt_wine_to_unix_path("Z:/abc", decoded, sizeof(decoded)) == 1);
+    CHECK(strcmp(decoded, "/abc") == 0);
+    CHECK(gpt_wine_to_unix_path("Z:/abcdef", decoded, sizeof(decoded)) == 0);
+    uint64_t numeric = 0;
+    CHECK(gpt_parse_uint64("48318382080", &numeric) && numeric == 48318382080ULL);
+    CHECK(gpt_parse_uint64("0", &numeric) && numeric == 0);
+    CHECK(!gpt_parse_uint64("18446744073709551616", &numeric));
+    CHECK(!gpt_parse_uint64("unknown", &numeric));
+    char key[16], val[5];
+    CHECK(!gpt_extract_kv("\"name\" \"abcdef\"", key, sizeof(key), val, sizeof(val)));
     // Safety checks for installdir
     CHECK(gpt_is_safe_installdir("ItTakesTwo") == 1);
     CHECK(gpt_is_safe_installdir("Portal 2") == 1);
@@ -78,6 +93,12 @@ int main(void) {
     gpt_game_entry_t games[8];
     int n = gpt_scan_steamapps(dir, games, 8);
     CHECK(n == 2);
+    CHECK(strcmp(games[0].name, "It Takes Two") == 0);
+    CHECK(strcmp(games[1].name, "Portal 2") == 0);
+    CHECK(games[0].size_bytes == 48318382080ULL);
+    CHECK(games[1].size_bytes == 12000000000ULL);
+    CHECK(gpt_scan_steamapps(dir, games, 1) == 1);
+    CHECK(gpt_scan_steamapps(dir, games, 0) == 0);
 
     unlink(p1);
     unlink(p2);

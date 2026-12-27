@@ -1,6 +1,7 @@
 #pragma once
 #include <ctype.h>
 #include <dirent.h>
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +29,7 @@ static inline int gpt_is_safe_installdir(const char *s) {
 }
 
 static inline int gpt_extract_kv(const char *line, char *key, size_t ksz, char *val, size_t vsz) {
+    if (!line || !key || !val || ksz == 0 || vsz == 0) return 0;
     const char *p = line;
     while (*p && isspace((unsigned char)*p)) ++p;
     if (*p != '"') return 0;
@@ -35,7 +37,8 @@ static inline int gpt_extract_kv(const char *line, char *key, size_t ksz, char *
     size_t ki = 0;
     while (*p && *p != '"') {
         if (*p == '\\' && p[1]) ++p;
-        if (ki + 1 < ksz) key[ki++] = *p;
+        if (ki + 1 >= ksz) return 0;
+        key[ki++] = *p;
         ++p;
     }
     if (*p != '"') return 0;
@@ -47,7 +50,8 @@ static inline int gpt_extract_kv(const char *line, char *key, size_t ksz, char *
     size_t vi = 0;
     while (*p && *p != '"') {
         if (*p == '\\' && p[1]) ++p;
-        if (vi + 1 < vsz) val[vi++] = *p;
+        if (vi + 1 >= vsz) return 0;
+        val[vi++] = *p;
         ++p;
     }
     if (*p != '"') return 0;
@@ -64,12 +68,13 @@ static inline int gpt_wine_to_unix_path(const char *in, char *out, size_t sz) {
         return 0;
     }
     size_t oi = 0;
-    while (*p && oi + 1 < sz) {
+    while (*p) {
         char c = (*p == '\\') ? '/' : *p;
         if (c == '/' && oi > 0 && out[oi - 1] == '/') {
             ++p;
             continue;
         }
+        if (oi + 1 >= sz) { out[0] = '\0'; return 0; }
         out[oi++] = c;
         ++p;
     }
@@ -78,27 +83,59 @@ static inline int gpt_wine_to_unix_path(const char *in, char *out, size_t sz) {
     return oi > 0;
 }
 
+// Copy display text without splitting a valid UTF-8 code point.
+static inline void gpt_copy_display_name(char *out, size_t cap, const char *in) {
+    if (!cap) return;
+    size_t len = strlen(in);
+    if (len >= cap) {
+        len = cap - 1;
+        while (len && (((unsigned char)in[len] & 0xc0u) == 0x80u)) --len;
+    }
+    memcpy(out, in, len);
+    out[len] = '\0';
+}
+
+static inline int gpt_parse_uint64(const char *text, uint64_t *out) {
+    if (!text || !*text || !out) return 0;
+    for (const unsigned char *p = (const unsigned char *)text; *p; ++p)
+        if (*p < '0' || *p > '9') return 0;
+    char *end = NULL;
+    errno = 0;
+    unsigned long long value = strtoull(text, &end, 10);
+    if (errno == ERANGE || !end || *end || value > UINT64_MAX) return 0;
+    *out = (uint64_t)value;
+    return 1;
+}
+
 static inline int gpt_parse_acf_file(const char *path, gpt_game_entry_t *out) {
     FILE *fp = fopen(path, "r");
     if (!fp) return 0;
     memset(out, 0, sizeof(*out));
     char line[512], key[64], val[256];
     while (fgets(line, sizeof(line), fp)) {
+        // Ignore the whole oversized record rather than parsing a partial line.
+        if (!strchr(line, '\n') && !feof(fp)) {
+            int c;
+            while ((c = fgetc(fp)) != EOF && c != '\n') {}
+            continue;
+        }
         if (!gpt_extract_kv(line, key, sizeof(key), val, sizeof(val))) continue;
         if (strcmp(key, "appid") == 0) {
-            char *end = NULL;
-            unsigned long long v = strtoull(val, &end, 10);
-            if (end && *end == '\0' && v > 0) out->appid = (uint64_t)v;
+            uint64_t v = 0;
+            if (!gpt_parse_uint64(val, &v) || !v) { fclose(fp); return 0; }
+            out->appid = v;
         } else if (strcmp(key, "name") == 0) {
-            snprintf(out->name, sizeof(out->name), "%.127s", val);
+            gpt_copy_display_name(out->name, sizeof(out->name), val);
         } else if (strcmp(key, "installdir") == 0) {
-            snprintf(out->installdir, sizeof(out->installdir), "%.127s", val);
+            if (strlen(val) >= sizeof(out->installdir)) { fclose(fp); return 0; }
+            memcpy(out->installdir, val, strlen(val) + 1);
         } else if (strcmp(key, "SizeOnDisk") == 0) {
-            char *end = NULL;
-            unsigned long long v = strtoull(val, &end, 10);
-            if (end && *end == '\0') out->size_bytes = (uint64_t)v;
+            uint64_t v = 0;
+            if (!gpt_parse_uint64(val, &v)) { fclose(fp); return 0; }
+            out->size_bytes = v;
         }
     }
+    if (ferror(fp)) { fclose(fp); return 0; }
     fclose(fp);
     if (out->appid == 0 || !gpt_is_safe_installdir(out->installdir)) return 0;
     if (!out->name[0]) snprintf(out->name, sizeof(out->name), "App %llu", (unsigned long long)out->appid);
@@ -134,6 +171,14 @@ static inline int gpt_scan_single_steamapps(const char *steamapps_dir, gpt_game_
     return count;
 }
 
+static inline int gpt_compare_game_entries(const void *a, const void *b) {
+    const gpt_game_entry_t *left = (const gpt_game_entry_t *)a;
+    const gpt_game_entry_t *right = (const gpt_game_entry_t *)b;
+    int by_name = strcmp(left->name, right->name);
+    if (by_name) return by_name;
+    return (left->appid > right->appid) - (left->appid < right->appid);
+}
+
 static inline int gpt_scan_libraries(const char *steamapps_dir, gpt_game_entry_t *out,
                                      int count, int max_games) {
     count = gpt_scan_single_steamapps(steamapps_dir, out, count, max_games);
@@ -158,6 +203,7 @@ static inline int gpt_scan_libraries(const char *steamapps_dir, gpt_game_entry_t
             fclose(fp);
         }
     }
+    qsort(out, (size_t)count, sizeof(*out), gpt_compare_game_entries);
     return count;
 }
 
