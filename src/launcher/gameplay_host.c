@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -26,6 +27,7 @@
 
 static volatile sig_atomic_t g_stop = 0;
 static void on_sig(int sig) { (void)sig; g_stop = 1; }
+static int ignore_x_err(Display *d, XErrorEvent *e) { (void)d; (void)e; return 0; }
 
 typedef struct {
     int fullscreen;
@@ -45,7 +47,11 @@ typedef struct {
     int exit_on_close;
     int session_closed;
     int touch_log_count;
+    int steam_focused_once;
     Window gs_win;
+    Display *gs_dpy;
+    int (*fn_xtst_motion)(Display *, int, int, int, unsigned long);
+    int (*fn_xtst_button)(Display *, unsigned int, int, unsigned long);
     pid_t session_pid;
     Display *dpy;
     Window root;
@@ -74,9 +80,12 @@ static void refresh_library(host_state_t *st) {
 }
 
 static void stop_session(host_state_t *st) {
-    if (st->gs_win) {
-        st->gs_win = None;
+    if (st->gs_dpy) {
+        XCloseDisplay(st->gs_dpy);
+        st->gs_dpy = NULL;
     }
+    st->gs_win = None;
+    st->steam_focused_once = 0;
     if (st->session_pid > 0) {
         kill(-st->session_pid, SIGTERM);
         for (int i = 0; i < 20; ++i) {
@@ -148,10 +157,88 @@ static void sync_gamescope_visibility(host_state_t *st) {
     XFlush(st->dpy);
 }
 
+static int ensure_gs_xtest(host_state_t *st) {
+    if (!st->fn_xtst_motion || !st->fn_xtst_button) {
+        void *h = dlopen("libXtst.so.6", RTLD_LAZY | RTLD_LOCAL);
+        if (!h) return 0;
+        st->fn_xtst_motion = (int (*)(Display *, int, int, int, unsigned long))dlsym(h, "XTestFakeMotionEvent");
+        st->fn_xtst_button = (int (*)(Display *, unsigned int, int, unsigned long))dlsym(h, "XTestFakeButtonEvent");
+        if (!st->fn_xtst_motion || !st->fn_xtst_button) return 0;
+    }
+    if (!st->gs_dpy && st->gs_win != None) {
+        st->gs_dpy = XOpenDisplay(":1");
+    }
+    return st->gs_dpy != NULL;
+}
+
+static void get_utf8_name(Display *d, Window w, char *buf, size_t sz) {
+    buf[0] = '\0';
+    Atom prop = XInternAtom(d, "_NET_WM_NAME", False);
+    Atom utf8 = XInternAtom(d, "UTF8_STRING", False);
+    Atom type = None;
+    int fmt = 0;
+    unsigned long n = 0, rem = 0;
+    unsigned char *data = NULL;
+    if (XGetWindowProperty(d, w, prop, 0, 256, False, utf8, &type, &fmt, &n, &rem, &data) == Success && data) {
+        snprintf(buf, sz, "%.*s", (int)n, (char *)data);
+        XFree(data);
+        return;
+    }
+    char *nm = NULL;
+    if (XFetchName(d, w, &nm) && nm) {
+        snprintf(buf, sz, "%s", nm);
+        XFree(nm);
+    }
+}
+
+static void maybe_focus_steam_main(host_state_t *st) {
+    if (!st->gs_win || st->tab_library || st->session_closed) return;
+    if (!ensure_gs_xtest(st)) return;
+    Display *d = st->gs_dpy;
+    Window root = DefaultRootWindow(d), rr = None, pr = None, *kids = NULL;
+    unsigned int nk = 0;
+    if (!XQueryTree(d, root, &rr, &pr, &kids, &nk)) return;
+    Window steam_win = None;
+    for (unsigned int i = 0; i < nk; ++i) {
+        XWindowAttributes a;
+        if (!XGetWindowAttributes(d, kids[i], &a) || a.map_state != IsViewable) continue;
+        char nm[256];
+        get_utf8_name(d, kids[i], nm, sizeof(nm));
+        if (strstr(nm, "\xe5\xa5\xbd\xe5\x8f\x8b") || strstr(nm, "Friends")) {
+            XUnmapWindow(d, kids[i]);
+        } else if (strcmp(nm, "Steam") == 0 && a.width >= 600) {
+            steam_win = kids[i];
+        }
+    }
+    if (kids) XFree(kids);
+    if (steam_win && !st->steam_focused_once) {
+        int ch = st->height - GPT_TOOLBAR_HEIGHT;
+        if (ch < 64) ch = 64;
+        XMoveResizeWindow(d, steam_win, 0, 0, (unsigned int)st->width, (unsigned int)ch);
+        XMapRaised(d, steam_win);
+        XSetInputFocus(d, steam_win, RevertToParent, CurrentTime);
+        st->steam_focused_once = 1;
+        fprintf(stderr, "gameplay-host: focused Steam main win=0x%lx (%dx%d)\n",
+                (unsigned long)steam_win, st->width, ch);
+        fflush(stderr);
+    }
+    XFlush(d);
+}
+
 static void forward_mouse_to_gs(host_state_t *st, long phase, int x, int y) {
     if (!st->gs_win || st->tab_library || st->session_closed) return;
     int gy = y - GPT_TOOLBAR_HEIGHT;
     if (gy < 0) return;
+
+    // Prefer XTest directly on gamescope's isolated Xwayland (:1):
+    // bypasses SDL2 XSendEvent filtering and never moves QtCar's :0.0 cursor.
+    if (ensure_gs_xtest(st)) {
+        st->fn_xtst_motion(st->gs_dpy, -1, x, gy, CurrentTime);
+        if (phase == GPT_TOUCH_DOWN) st->fn_xtst_button(st->gs_dpy, Button1, True, CurrentTime);
+        else if (phase == GPT_TOUCH_UP) st->fn_xtst_button(st->gs_dpy, Button1, False, CurrentTime);
+        XFlush(st->gs_dpy);
+        return;
+    }
 
     XEvent mev;
     memset(&mev, 0, sizeof(mev));
@@ -547,6 +634,7 @@ int main(int argc, char **argv) {
 
     signal(SIGINT, on_sig);
     signal(SIGTERM, on_sig);
+    XSetErrorHandler(ignore_x_err);
 
     st.dpy = XOpenDisplay(NULL);
     if (!st.dpy) {
@@ -627,6 +715,7 @@ int main(int argc, char **argv) {
             }
         }
         maybe_embed_gamescope(&st);
+        maybe_focus_steam_main(&st);
         // Reap exited background children without breaking waitpid() in delete/stop paths.
         pid_t reaped;
         while ((reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
