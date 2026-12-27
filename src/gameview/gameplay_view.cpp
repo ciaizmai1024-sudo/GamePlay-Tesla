@@ -78,6 +78,7 @@ DisplayView *LoadPlugin(void *, DisplayView *parent) noexcept {
         // Forward QtCar touch signals to gameplay-host via _GAMEPLAY_TOUCH_V1 ClientMessage.
         auto *obj = reinterpret_cast<QObject *>(view.get());
         auto *bridge = new gameplay::TouchBridge(obj, obj);
+        bridge->setObjectName(QString::fromLatin1("GamePlayTouchBridge"));
         bridge->bind();
 
         std::fprintf(stderr, "%s: initialized side-panel container (%dx%d)\n",

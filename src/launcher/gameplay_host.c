@@ -115,12 +115,14 @@ static void maybe_embed_gamescope(host_state_t *st) {
             int ch = st->height - GPT_TOOLBAR_HEIGHT;
             if (ch < 64) ch = 64;
             XReparentWindow(st->dpy, st->gs_win, st->win, 0, GPT_TOOLBAR_HEIGHT);
-            XResizeWindow(st->dpy, st->gs_win, (unsigned int)st->width, (unsigned int)ch);
+            XMoveResizeWindow(st->dpy, st->gs_win, 0, GPT_TOOLBAR_HEIGHT,
+                              (unsigned int)st->width, (unsigned int)ch);
             if (!st->tab_library && !st->session_closed) {
                 XMapRaised(st->dpy, st->gs_win);
             } else {
                 XUnmapWindow(st->dpy, st->gs_win);
             }
+            XClearArea(st->dpy, st->win, 0, 0, (unsigned int)st->width, (unsigned int)st->height, True);
             XFlush(st->dpy);
             snprintf(st->status_msg, sizeof(st->status_msg), "Steam UI embedded (gamescope :1)");
             fprintf(stderr, "gameplay-host: embedded gamescope win=0x%lx (%dx%d)\n",
@@ -348,9 +350,16 @@ static void apply_mode(host_state_t *st, int want_full) {
     st->width = st->fullscreen ? GPT_FULL_WIDTH : GPT_SIDE_WIDTH;
     st->height = st->fullscreen ? GPT_FULL_HEIGHT : GPT_SIDE_HEIGHT;
     XResizeWindow(st->dpy, st->win, (unsigned int)st->width, (unsigned int)st->height);
-    if (!st->tab_library) start_session(st);
-    else snprintf(st->status_msg, sizeof(st->status_msg),
-                  st->fullscreen ? "Fullscreen Library (1920x1200)" : "Side Panel Library (1180x1020)");
+    if (!st->tab_library) {
+        // Keep Steam alive across Side <-> Full transitions; only resize/remap gamescope.
+        if (st->session_pid <= 0 || st->session_closed) start_session(st);
+        else sync_gamescope_visibility(st);
+        snprintf(st->status_msg, sizeof(st->status_msg),
+                 st->fullscreen ? "Fullscreen Steam (1920x1200)" : "Side Panel Steam (1180x1020)");
+    } else {
+        snprintf(st->status_msg, sizeof(st->status_msg),
+                 st->fullscreen ? "Fullscreen Library (1920x1200)" : "Side Panel Library (1180x1020)");
+    }
     render(st);
 }
 
