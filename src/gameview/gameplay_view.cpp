@@ -5,8 +5,8 @@
 #include <memory>
 
 #include "gameplay_build.h"
+#include "gameplay_expand.h"
 #include "gameplay_protocol.h"
-#include "gameplay_touch.h"
 
 #if !defined(__linux__) || !defined(__x86_64__)
 #error "GamePlayView requires x86_64 Linux"
@@ -18,16 +18,6 @@
 
 #include <QtCore/QRectF>
 #include <QtCore/QString>
-
-class DisplayView {
-public:
-    void autoResizeToParent(const QRectF &);
-};
-
-class AppWindow : public DisplayView {
-public:
-    void showControls(bool);
-};
 
 class ViewBuffer {
 public:
@@ -53,7 +43,7 @@ static_assert(sizeof(ExternalInteractiveView) == GPT_VIEW_SIZE, "Unexpected Exte
 
 // Entry point resolved by QtCar AppManager when opening the GamePlay app-bar icon.
 // Returns a standard side-panel ExternalInteractiveView container (1180x1020 by default);
-// system top/bottom bars remain owned by QtCar.
+// parked fullscreen fills 1920x1200 below blind-spot/vital popups.
 extern "C" __attribute__((visibility("default")))
 DisplayView *LoadPlugin(void *, DisplayView *parent) noexcept {
     gameplay::HostLibraries libs{};
@@ -72,14 +62,12 @@ DisplayView *LoadPlugin(void *, DisplayView *parent) noexcept {
         view->setTextureCoordinates(ViewBuffer::TopLeft);
 
         // Hide only this app's title header so the 48px GamePlay toolbar sits cleanly inside 1020px.
-        static_cast<AppWindow *>(parent)->showControls(false);
+        auto *app_win = static_cast<AppWindow *>(parent);
+        app_win->showControls(false);
         view->autoResizeToParent(QRectF(0.0, 0.0, 100.0, 100.0));
 
-        // Forward QtCar touch signals to gameplay-host via _GAMEPLAY_TOUCH_V1 ClientMessage.
-        auto *obj = reinterpret_cast<QObject *>(view.get());
-        auto *bridge = new gameplay::TouchBridge(obj, obj);
-        bridge->setObjectName(QString::fromLatin1("GamePlayTouchBridge"));
-        bridge->bind();
+        // Attach native touch bridge + full-width expand/restore controller (zero extra DT_NEEDED).
+        new gameplay::NativeController(app_win, view.get());
 
         std::fprintf(stderr, "%s: initialized side-panel container (%dx%d)\n",
                      GPT_VIEW_WINDOW_NAME, GPT_SIDE_WIDTH, GPT_SIDE_HEIGHT);

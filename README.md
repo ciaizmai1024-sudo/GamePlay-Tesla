@@ -4,13 +4,14 @@
 
 <h1 align="center">GamePlay-Tesla</h1>
 
-<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）</p>
+<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.1</strong></p>
 
 <p align="center">
   <a href="#功能特性">功能</a> ·
   <a href="#实车基准结果">实测数据</a> ·
   <a href="#安装与使用">安装</a> ·
   <a href="#版权与法律声明">版权与合规</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
   <a href="docs/INSTALL_GAMEPLAY_VIEW.md">详细安装指南</a>
 </p>
 
@@ -30,11 +31,14 @@
 - **独立应用栏入口（`GamePlayView`）**：基于 `tmpfs`（`/usr/tesla/UI/apps/GamePlayView/`）注册，独立于 `AllPlayView`，不修改原厂 `rootfs`、不设开机自启；加载前校验宿主 GNU Build ID。
 - **侧屏 / 全屏 / 关闭**：
   - 点击图标**默认以 `1180×1020` 侧屏打开**（保留原厂顶栏与底栏）；
-  - 驻车 P 档确认后可切换 **`1920×1200` 全屏**（默认 `960×600 → 1920×1200` AMD FSR 1.0 零黑边，精确 `2.00×` 放大）；
-  - 一键 **`Close`** 优雅退出 `gamescope`、Steam、游戏与 `wineserver`，保留登录凭证与已下载游戏。
-- **默认打开 Steam 登录界面**：在统一的 **`gamescope :1`** 会话内托管 Windows x64 `steam.exe`、`explorer.exe` 和启动的游戏，从根源消除跨显示 `BadWindow (0x1200003)`、`VK_SUBOPTIMAL_KHR` 和 `lock_display_devices` 报错。
-- **持久化硬盘游戏下载与删除**：通过 `/opt/games/usr/gameplay-games.img` 稀疏 ext4 镜像（利用加密 TLC 分区 `154.9 GB` 可用空间，带 `exec` 权限，不碰 `/mnt/usb` 行车记录仪）供 Steam 直接下载游戏；内置 `gameplay-storage.sh` 与图形化 **Library** 页支持查看剩余空间、启动、二次确认安全删除。
-- **纯 64 位运行时**：自研 Wine 11.0 WoW64 LDT 补丁绕过 `CONFIG_IA32_EMULATION=n`，运行正版《双人成行》实测 `PE32_COUNT = 0`。
+  - 驻车 P 档确认后可切换 **`1920×1200` 无黑边沉浸全屏**（支持双指捏合退出手势及 `gamescope` FSR 1.0 缩放）；
+  - 一键 **`Close`** 优雅退出游戏/会话并保留登录凭证与已下载游戏。
+- **独立游戏音频通道**：通过 [scripts/gameplay-audio.sh](scripts/gameplay-audio.sh) 申请车机原生 `ROLE_GAME` 路由（`SINK_CABIN`），游戏启动时自动接管、退出后自动释放，不依赖 CarPlay 或其他媒体播放。
+- **Steam 透明界面与好友邀请**：默认启用 `gameoverlayrenderer64` 与好友界面，工具栏提供 **`Overlay`** 按钮（`Shift + Tab`），透明界面打开时触屏自动切换为鼠标点击。
+- **蓝牙手柄自动重连辅助**：提供 [scripts/gameplay-gamepad.sh](scripts/gameplay-gamepad.sh)（需在已授权蓝牙管理会话运行），针对已配对、受信任的 GameSir-Nova Lite 在搜到后主动连接或补连 HID 输入服务，不影响手机蓝牙。
+- **默认打开 Steam 登录/游戏库界面**：在统一的 **`gamescope :1`** 会话内托管 Windows x64 `steam.exe`、`explorer.exe` 和启动的游戏，从根源消除跨显示 `BadWindow (0x1200003)`、`VK_SUBOPTIMAL_KHR` 和 `lock_display_devices` 报错；预置 CommonRedist 注册表键值避免 32 位安装器阻塞。
+- **持久化内部游戏盘与可用空间显示**：支持利用加密 TLC 分区稀疏 ext4 镜像（实车已扩容至 `150 GiB`，不碰 `/mnt/usb` 行车记录仪）供 Steam 直接下载、更新与删除游戏；工具栏实时显示 `Free: X / Y`，内置 `gameplay-storage.sh` 与图形化 **Library** 页支持多库扫描、启动、二次确认安全删除。
+- **纯 64 位运行时**：自研 Wine 11.0 WoW64 LDT 补丁绕过 `CONFIG_IA32_EMULATION=n`，运行正版《双人成行》实测 `PE32_COUNT = 0`，实车迁移至内部磁盘后 `/mnt/usb` 句柄引用为 `0`。
 
 ## 实车基准结果（《双人成行》3D 双人分屏 `gamescope` FSR 1.0）
 
@@ -85,6 +89,8 @@ GamePlay-Tesla/
 │   ├── gameplay-install.sh            # root-only tmpfs 安装与图标注册
 │   ├── gameplay-uninstall.sh          # 安全卸载与回滚
 │   ├── gameplay-session.sh            # 统一 gamescope :1 Steam 登录/全屏 FSR 会话
+│   ├── gameplay-audio.sh              # 独立 ROLE_GAME 游戏音频通道守护
+│   ├── gameplay-gamepad.sh            # 已配对手柄蓝牙/HID 自动重连辅助
 │   └── gameplay-storage.sh            # 持久化 ext4 游戏镜像与安全删除管理
 ├── docs/                              # 全阶段验证报告与 INSTALL_GAMEPLAY_VIEW.md
 ├── benchmarks/ / tests/               # 基准测试与本地单元测试

@@ -198,12 +198,29 @@ cmd_launch() {
   case "$appid" in
     ''|*[!0-9]*) echo "ERROR: AppID must be numeric" >&2; exit 2 ;;
   esac
-  exec /mnt/steam/runtime/bin/run_as_tesla env \
-    DISPLAY="${DISPLAY:-:1}" \
-    WINEPREFIX="$RUNTIME_BASE/wineprefix" \
-    WINEARCH=win64 \
-    WINEDEBUG=-all,+err \
-    "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$appid"
+  GS_DISP="${DISPLAY:-:1}"
+  for n in 1 2 3; do
+    if [ -S "/tmp/.X11-unix/X$n" ]; then GS_DISP=":$n"; break; fi
+  done
+  if [ "$(id -u)" -eq 0 ] && [ -x /mnt/steam/runtime/bin/run_as_tesla ]; then
+    exec /mnt/steam/runtime/bin/run_as_tesla env \
+      DISPLAY="$GS_DISP" \
+      HOME="$RUNTIME_BASE/home" \
+      WINEPREFIX="$RUNTIME_BASE/wineprefix" \
+      WINEARCH=win64 \
+      WINEDEBUG=-all,+err \
+      PATH="$RUNTIME_BASE/wine-11.0/bin:$PATH" \
+      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$appid"
+  else
+    exec env \
+      DISPLAY="$GS_DISP" \
+      HOME="$RUNTIME_BASE/home" \
+      WINEPREFIX="$RUNTIME_BASE/wineprefix" \
+      WINEARCH=win64 \
+      WINEDEBUG=-all,+err \
+      PATH="$RUNTIME_BASE/wine-11.0/bin:$PATH" \
+      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$appid"
+  fi
 }
 
 cmd="${1:-help}"

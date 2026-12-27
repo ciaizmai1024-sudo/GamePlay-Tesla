@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v0.5.1 (2026-12-27)
+### 新增与改进
+- **独立车机游戏音频通道**：新增 [scripts/gameplay-audio.sh](scripts/gameplay-audio.sh)，并在 [scripts/gameplay-session.sh](scripts/gameplay-session.sh) 与 [scripts/gameplay-install.sh](scripts/gameplay-install.sh) 中集成；申请并使用车机原生 `ROLE_GAME` 游戏音频路由（`SINK_CABIN`），游戏启动时自动接管、退出后自动释放，不依赖 CarPlay 或其他媒体播放。保留防爆音缓冲配置。
+- **蓝牙手柄自动重连辅助**：新增 [scripts/gameplay-gamepad.sh](scripts/gameplay-gamepad.sh)（需在已授权蓝牙管理会话中运行，不向 Wine 提权）；针对已配对、受信任的 GameSir-Nova Lite，在搜到设备后主动连接或仅在缺失 HID 输入服务时补连 `00001124-0000-1000-8000-00805f9b34fb`，不断开手机蓝牙、不重启蓝牙服务。
+- **Steam 透明界面（Overlay）与好友邀请恢复**：
+  - [scripts/gameplay-session.sh](scripts/gameplay-session.sh) 默认不再禁用 `gameoverlayrenderer64` 和 `-no-friendsui`（仍可通过 `GPT_STEAM_OVERLAY=0` 供基准测试关闭），默认登录后打开游戏库（`steam://open/games`）。
+  - 新增 [src/launcher/steam_overlay.h](src/launcher/steam_overlay.h)，基于 `gameoverlay_renderer.txt` 增量解析透明界面显示状态；打开透明界面时将触屏自动切回鼠标点击（不再合成回车），关闭后恢复游戏手势。
+  - [src/launcher/gameplay_host.c](src/launcher/gameplay_host.c) 工具栏新增 **`Overlay`** 按钮，可一键发送 `Shift + Tab` 开关透明界面。
+- **全屏沉浸视图与手势交互**：
+  - 新增 [src/gameview/gameplay_expand.h](src/gameview/gameplay_expand.h) 与 [src/gameview/gameplay_pinch.h](src/gameview/gameplay_pinch.h)，重构 [src/gameview/gameplay_view.cpp](src/gameview/gameplay_view.cpp)、[src/gameview/gameplay_protocol.h](src/gameview/gameplay_protocol.h) 与 [src/gameview/gameplay_layout.h](src/gameview/gameplay_layout.h)，支持驻车状态下无黑边 `1920×1200` 全屏展开/恢复（含双指捏合退出手势与 `_GAMEPLAY_MODE_V1` 状态同步）。
+  - [scripts/gameplay-session.sh](scripts/gameplay-session.sh) 侧屏模式移除 `-b` 以支持嵌套 `gamescope` 窗口干净地调整 Vulkan 交换链，并预置 Wine 注册表 CommonRedist `HasRunKey` 以避免 32 位安装器在纯 64 位内核上报错。
+- **150 GiB 内部游戏磁盘实车验证与迁移**：
+  - 实车将 `/opt/games/usr/audit-steam.img`（挂载于 `/mnt/steam`）在线扩容至 `150 GiB`（稀疏 ext4，可用 `89.6G` / 总量 `147.5G`，底层 `/opt/games/usr` 剩余 `110.0G`）。
+  - 将《双人成行》全部 `5,558` 个文件（`44.84 GiB`）从 U 盘完整迁移至内部磁盘，经 `rsync -rcni --delete` 零差异校验后切换为内部目录（保留 U 盘原件备份），实测运行时 `/mnt/usb` 文件句柄为 `0`。
+  - Steam 重启后自动识别新容量（`libraryfolders.vdf` `totalsize=158337421312`），支持直接下载与卸载游戏；顶部工具栏实时显示 `Free: X.X GB / 147.5 GB`。[scripts/gameplay-storage.sh](scripts/gameplay-storage.sh) 与 [src/launcher/steam_acf.h](src/launcher/steam_acf.h) 支持多库扫描与安全删除。
+- **测试套件扩充**：新增 `test_steam_overlay.c`、`test_gameplay_gamepad.sh`、`test_gameplay_audio.sh`，扩充 `test_gameplay_layout.cpp` 与 `test_steam_acf.c`，`ctest` 全部 `7/7` 项通过。
+
 ## 2026-12-25 - 实车 Phase 1/2/3 验证
 - 在国产 Model Y 2022 (`Linux infoz 5.4.302-INFOZ`) 上完成只读诊断与隔离基准测试（全程临时目录 `/tmp/gameplay-tesla-verify`，结束后已清理，未触碰 `/tmp/allplay-tesla`）。
 - **Phase 1**：核实 `AMD Ryzen Embedded V1807F`、`AMD Radeon Vega 1 Graphics (RADV RAVEN / Mesa 25.0.7 / Vulkan 1.4.305)`、10.43 GiB DEVICE_LOCAL 堆、15.41 GiB RAM、Wine 10.0 纯 64 位 ELF 封装、ALSA+PipeWire、GStreamer 1.26.5、SDL2 2.32.10、`libunwind.so.8`。

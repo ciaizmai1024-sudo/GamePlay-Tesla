@@ -99,8 +99,8 @@ public:
 
     Geometry geometry(const LayoutContext &ctx) const {
         if (mode_ == ViewMode::Full) {
-            return {ctx.full_width, ctx.full_height, GPT_TOOLBAR_HEIGHT,
-                    ctx.full_height - GPT_TOOLBAR_HEIGHT};
+            const int top = tab_ == ActiveTab::Steam ? 0 : GPT_TOOLBAR_HEIGHT;
+            return {ctx.full_width, ctx.full_height, top, ctx.full_height - top};
         }
         return {GPT_SIDE_WIDTH, GPT_SIDE_HEIGHT, GPT_TOOLBAR_HEIGHT,
                 GPT_SIDE_HEIGHT - GPT_TOOLBAR_HEIGHT};
