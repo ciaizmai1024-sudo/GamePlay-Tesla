@@ -1,0 +1,12 @@
+"compatibilitytools"
+{
+  "compat_tools"
+  {
+    "tesla-proton"
+    {
+      "display_name" "Tesla-Proton (Pure x86_64 Wine + DXVK 3.2.1)"
+      "from_oslist"  "windows"
+      "to_oslist"    "linux"
+    }
+  }
+}

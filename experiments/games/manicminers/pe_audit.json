@@ -1,0 +1,49 @@
+{
+  "root": "/home/wubin/github/GamePlay-Tesla/experiments/games/manicminers/tmp/game",
+  "total_bytes": 1818759992,
+  "total_gib": 1.694,
+  "summary": {
+    "exe_total": 3,
+    "exe_x86_64": 2,
+    "exe_x86_32": 1,
+    "dll_total": 17,
+    "dll_x86_64": 17,
+    "dll_x86_32": 0
+  },
+  "exes": [
+    {
+      "path": "ManicMiners2022-05-08/Engine/Extras/Redist/en-us/UE4PrereqSetup_x64.exe",
+      "size_bytes": 41562088,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "ManicMiners2022-05-08/ManicMiners.exe",
+      "size_bytes": 320000,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "ManicMiners2022-05-08/ManicMiners/Binaries/Win64/ManicMiners-Win64-Shipping.exe",
+      "size_bytes": 49635840,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "key_files": [
+    {
+      "path": "ManicMiners2022-05-08/Engine/Extras/Redist/en-us/UE4PrereqSetup_x64.exe",
+      "size_bytes": 41562088,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "ManicMiners2022-05-08/ManicMiners/Binaries/Win64/ManicMiners-Win64-Shipping.exe",
+      "size_bytes": 49635840,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "x86_32_files": [
+    {
+      "path": "ManicMiners2022-05-08/Engine/Extras/Redist/en-us/UE4PrereqSetup_x64.exe",
+      "size_bytes": 41562088,
+      "arch": "x86-32 (I386)"
+    }
+  ]
+}

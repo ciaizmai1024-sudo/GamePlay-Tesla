@@ -1,0 +1,4 @@
+
+
+[2026-12-25 23:50:00] Client version: no bootstrapper found
+[2026-12-25 23:50:00] Running query: 1 - GpuTopology

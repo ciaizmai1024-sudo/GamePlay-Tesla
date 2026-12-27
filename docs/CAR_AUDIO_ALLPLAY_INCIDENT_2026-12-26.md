@@ -119,3 +119,39 @@
 5. **禁止抢占 `_ALLPLAY_TOUCH_V1` 后不恢复**：
    - 后续游戏触控桥不得在 AllPlay 共存运行期间永久抢占 `_ALLPLAY_TOUCH_V1` Selection；若实验性测试曾接管 `AllPlayView` 触摸所有权，必须在停车收尾时安全执行 `sh /tmp/allplay-tesla/restart_media.sh`（或走独立视图/专用协议），并复核 `XGetSelectionOwner("_ALLPLAY_TOUCH_V1") == 0x800001`。
    - 车辆行驶状态下严禁重启 `carplay-view`、`allplay` 或任何可能触发媒体/界面重连的守护进程。
+
+---
+
+## 六、2026-12-26 晨间补充故障：喇叭噪音 & 左右转向摄像头全黑
+
+### 1. 喇叭噪音（PipeWire / WirePlumber 异步失步与 AllPlay 音频超时）
+- **现象**：无任何 Steam / Wine / 游戏进程存活的情况下，车机喇叭持续出现噪音。
+- **根因**：`QtCarAudiod` 在 `06:31:43` 重启后，运行超过 13–16 小时的旧 `pipewire` / `wireplumber` 出现 `TDM-playback` 与 `ADSP-USB-playback` 卡在 `0.0us / ???` 状态；`carplay-allplay` 持续报 `playback write mediaserver failed: Connection timed out` 并反复抢占/释放 `mediaserver cabin`。
+- **恢复（确认安全停稳 `step_m=0.00` 后执行）**：
+  - 成对执行 `sv restart /service/pipewire` + `sv up /service/wireplumber`（`pipewire` PID `32449`、`wireplumber` PID `32512`）。
+  - 随后执行 `sh /tmp/allplay-tesla/restart_media.sh` 恢复 AllPlay 音频与触摸所有权（`NO_AUDIO_ERRORS`）。
+- **复核**：`pipewire`、`wireplumber`、`audiod`、`qtcar-audiod` 均为 `run`；`audiod` 无 `link failed` 报错；`card1/pcm1p/sub0`（`TDM-playback`）与 `card2/pcm0p/sub0`（`ADSP-USB-playback`）均为 `RUNNING`，`hw_ptr` 以 `48000 Hz` 稳定推进（实测 `1s` 推进 `48108` 帧）。
+
+### 2. 左右转向中继摄像头全黑（Tailscale 全局 `exit-node` 劫持 `224.0.0.155` 组播入组）
+- **现象**：倒车影像正常，左右转向盲区摄像头全黑，`videod-left-repeater-camera`（PID `18564`）与 `videod-right-repeater-camera`（PID `18645`）持续报错：
+  ```text
+  UDP packets are not being received
+  Updating StreamMissing to TRUE
+  Blanking videod window
+  ```
+- **排查证据**：
+  - `eth0` 抓包证实 APE（`192.168.90.103`）全速发送全部 4 路 `224.0.0.155` 组播流（5 秒内：`9897` 左中继 `2535` 包、`9896` 右中继 `2513` 包、`9898` 前 `2520` 包、`9900` 后 `2513` 包），**非摄像头硬件或 APE 故障**。
+  - `/etc/camera.conf` 中倒车影像使用单播 `192.168.90.100`（不受影响），而左右中继监听组播 `224.0.0.155` 且**未显式指定 `multicast-iface`**。
+  - `14:32:09` 车辆唤醒、左右中继从 `NULL` 进入 `PLAYING` 时，此前为 Steam 扫码登录临时启用的 Tailscale 全局 `--exit-node` 尚未关闭（`table 52` 含 `default dev tailscale0`，规则优先级 `5270` 高于 `main` 表），导致内核把 `224.0.0.155`（`9B0000E0`）组播成员关系加到了 **`tailscale0`**（`/proc/net/igmp` 实测 `tailscale0` 持有 `9B0000E0`，`users 2`），收不到 `eth0` 上的流。
+- **恢复与安全拦截**：
+  - 执行 `/mnt/steam/bin/tailscale set --exit-node= --exit-node-allow-lan-access=false` 清除 `table 52` 默认路由，`ip route get 224.0.0.155` 恢复指向 `dev eth0`。
+  - 首次排查时日志显示 `gear:4`、`park_confirmed=0`，**未在非 P 档状态下重启摄像头服务**，仅提示驾驶员依赖实体后视镜并在挂 P 档后恢复。
+  - 车辆回到 P 档（`gear:1`、`park_confirmed=1`）并重置套接字后复核（`14:48:07–14:48:09`）：
+    - `/proc/net/igmp` 确认 **`tailscale0` 上已无 `9B0000E0`（`224.0.0.155`）**；
+    - `videod-left-repeater-camera` 恢复出帧（`TotalFrames=44`, `1.23s`）；
+    - `videod-right-repeater-camera` 恢复出帧（`TotalFrames=29`, `0.80s`）；
+    - 用户确认转向摄像头与音响均已恢复正常。
+- **新增硬性防复发规范**：
+  1. **严禁在车机上再次开启全局 Tailscale `--exit-node`**（`table 52` 优先级 `5270` 会劫持 `224.0.0.0/4` 车内组播，影响所有未显式绑定网卡的 `videod` 摄像头流）。后续 Steam 如需代理，仅限进程级代理。
+  2. 任何涉及摄像头/媒体/音频服务的重启操作，必须先核验 `park_confirmed=1`（P 档）。
+

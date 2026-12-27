@@ -1,0 +1,6 @@
+"manifest"
+{
+  "version" "2"
+  "commandline" "./tesla-proton-entry %verb% %command%"
+  "require_tool_appid" "0"
+}

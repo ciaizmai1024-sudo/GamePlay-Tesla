@@ -1,0 +1,20 @@
+{
+  "game_name": "Manic Miners 2022-05-08 (UE4.22, Win64, D3D11)",
+  "elf_architecture": "PE32+ executable x86-64 (ManicMiners-Win64-Shipping.exe, 17/17 DLLs x86-64; only unused UE4PrereqSetup_x64.exe is x86-32)",
+  "glibc_required": "N/A (Windows PE running via stock car wine-10.0 x86_64; zero 32-bit Linux libs)",
+  "missing_libraries": [],
+  "opengl_version": "N/A (D3D11 -> DXVK v3.2.1 / v2.7.1 -> Vulkan 1.4.305 RADV RAVEN 25.0.7)",
+  "gpu_renderer": "AMD Radeon Vega 1 Graphics (RADV RAVEN, radv 25.0.7, Descriptor buffer + GPL, D3D_FEATURE_LEVEL_11_0)",
+  "resolution": "1280x720 requested windowed (swapchain observed at 853x640 on car WM)",
+  "average_fps": "NOT_LOGGED_HEADLESS (DXVK_HUD=fps enabled on car screen; no automated CSV dump layer installed on car)",
+  "minimum_fps": "NOT_LOGGED_HEADLESS",
+  "cpu_usage": "80.84% of 1 core avg (10.11% total 8-thread CPU; steady 78.7%, peak 104.0%)",
+  "gpu_usage": "98.96% avg (range 97%-99%) under sustained load; GPU temp 31.9C avg (31.0-32.0C); dedicated VRAM 242.6-243.0 / 256 MB (spilled to 10.43 GiB DEVICE_LOCAL shared heap)",
+  "audio_status": "INITIALIZED_NON_CRASHING (PipeWire mod.rt D-Bus bypassed via DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent; X3DAudio1_7/DSOUND/WINMM loaded)",
+  "controller_status": "XINPUT1_3_LOADED_NO_GAMEPAD (RTS primary; physical gamepad not attached during test)",
+  "soak_test_30min": "STOPPED_AT_14.2MIN_BY_USER (849s, 85 samples, 0 crashes, RSS 921.8 -> 890.5 MB drift -31.3 MB, temp 31-32C flat, cleanly stopped)",
+  "dxvk_comparison": {
+    "v3_2_1_at_30s": "GPU 68-72%, Temp 25-26C, CPU 95.8-119%, RSS 865.7 MB (Descriptor buffer + GPL, shader cache 74.2 KB)",
+    "v2_7_1_at_30s": "GPU 99%, Temp 30C, CPU 132-163%, RSS 957.7 MB"
+  }
+}

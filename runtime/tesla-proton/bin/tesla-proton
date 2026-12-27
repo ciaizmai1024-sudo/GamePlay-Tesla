@@ -1,0 +1,98 @@
+#!/bin/sh
+# tesla-proton — Universal pure x86_64 Wine + DXVK launcher for Tesla Model Y (AMD V1807F).
+# Zero 32-bit Linux libraries, zero pressure-vessel/USER_NS, zero rootfs modifications.
+#
+# Usage:
+#   tesla-proton --check
+#   tesla-proton <game_id> <exe_path> [game_args...]
+#
+# Optional env vars:
+#   DXVK_VER=3.2.1|2.7.1   (default: 3.2.1)
+#   WINE_BIN=/usr/bin/wine64
+#   DISPLAY=:0.0
+#   DXVK_HUD=fps,frametimes,gpuload,memory,api
+#   GAMES_ROOT=/mnt/steam/games
+#   RUNTIME_ROOT=/mnt/steam/runtime
+set -eu
+
+RUNTIME_ROOT="${RUNTIME_ROOT:-/mnt/steam/runtime}"
+GAMES_ROOT="${GAMES_ROOT:-/mnt/steam/games}"
+DXVK_VER="${DXVK_VER:-3.2.1}"
+WINE_BIN="${WINE_BIN:-/usr/bin/wine64}"
+DISPLAY_VAL="${DISPLAY:-:0.0}"
+RUN_AS="$RUNTIME_ROOT/bin/run_as_tesla"
+DXVK_DIR="$RUNTIME_ROOT/dxvk/dxvk-${DXVK_VER}/x64"
+
+if [ "${1:-}" = "--check" ]; then
+  echo "runtime_root=$RUNTIME_ROOT"
+  echo "wine_bin=$WINE_BIN ($("$WINE_BIN" --version 2>/dev/null || echo MISSING))"
+  echo "dxvk_dir=$DXVK_DIR ($( [ -f "$DXVK_DIR/d3d11.dll" ] && echo OK || echo MISSING ))"
+  echo "run_as_tesla=$RUN_AS ($( [ -x "$RUN_AS" ] && echo OK || echo MISSING ))"
+  echo "render_node=/dev/dri/renderD128 ($( [ -r /dev/dri/renderD128 ] && echo OK || echo MISSING ))"
+  echo "display=$DISPLAY_VAL"
+  exit 0
+fi
+
+if [ $# -lt 2 ]; then
+  echo "Usage: $0 <game_id> <exe_path> [game_args...]" >&2
+  echo "       $0 --check" >&2
+  exit 1
+fi
+
+GAME_ID="$1"
+GAME_EXE="$2"
+shift 2
+
+if [ ! -f "$GAME_EXE" ]; then
+  echo "Error: executable not found: $GAME_EXE" >&2
+  exit 2
+fi
+if [ ! -f "$DXVK_DIR/d3d11.dll" ] || [ ! -f "$DXVK_DIR/dxgi.dll" ]; then
+  echo "Error: DXVK x64 DLLs missing in $DXVK_DIR" >&2
+  exit 3
+fi
+
+GAME_BASE="$GAMES_ROOT/$GAME_ID"
+PREFIX="$GAME_BASE/wineprefix"
+GHOME="$GAME_BASE/home"
+GCACHE="$GAME_BASE/cache"
+GLOGS="$GAME_BASE/logs"
+MARKER="$PREFIX/.dxvk_version"
+
+mkdir -p "$PREFIX" "$GHOME" "$GCACHE" "$GLOGS"
+chown -R 1111:1111 "$GAME_BASE"
+
+export DISPLAY="$DISPLAY_VAL"
+export WINEPREFIX="$PREFIX"
+export WINEARCH="win64"
+export HOME="$GHOME"
+export XDG_CACHE_HOME="$GCACHE"
+export WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;d3d10core=n,b;d3d9=n,b;winemenubuilder.exe=d;mscoree,mshtml="
+export WINEDEBUG="${WINEDEBUG:--all,+err}"
+# Prevent libpipewire-module-rt D-Bus assertion crash when no session/system rtkit bus is present
+export DBUS_SYSTEM_BUS_ADDRESS="${DBUS_SYSTEM_BUS_ADDRESS:-unix:path=/nonexistent}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/nonexistent}"
+export DXVK_LOG_PATH="${DXVK_LOG_PATH:-$GLOGS}"
+export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-info}"
+export DXVK_STATE_CACHE_PATH="${DXVK_STATE_CACHE_PATH:-$GLOGS}"
+export DXVK_HUD="${DXVK_HUD:-fps,memory,api}"
+
+# First-time prefix initialization
+if [ ! -d "$PREFIX/drive_c/windows/system32" ]; then
+  echo "[tesla-proton] Initializing pure 64-bit WINEPREFIX for '$GAME_ID' ..."
+  "$RUN_AS" "$WINE_BIN" wineboot -u >"$GLOGS/wineboot.log" 2>&1 || true
+fi
+
+# Install or switch DXVK x64 DLLs cleanly when DXVK_VER changes
+CUR_VER=""
+[ -f "$MARKER" ] && CUR_VER="$(cat "$MARKER" 2>/dev/null || true)"
+if [ "$CUR_VER" != "$DXVK_VER" ]; then
+  echo "[tesla-proton] Installing DXVK v${DXVK_VER} x64 DLLs into '$GAME_ID' prefix ..."
+  cp -f "$DXVK_DIR"/*.dll "$PREFIX/drive_c/windows/system32/"
+  chown 1111:1111 "$PREFIX/drive_c/windows/system32/"*.dll
+  printf '%s\n' "$DXVK_VER" > "$MARKER"
+  chown 1111:1111 "$MARKER"
+fi
+
+echo "[tesla-proton] Launching '$GAME_ID' (Wine=$("$WINE_BIN" --version), DXVK=$DXVK_VER)"
+exec "$RUN_AS" "$WINE_BIN" "$GAME_EXE" "$@"

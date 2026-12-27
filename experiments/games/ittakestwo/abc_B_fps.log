@@ -1,0 +1,53 @@
+t=212396.7 n=67 res=960x540 avg_fps=33.4 min_fps=1.1 avg_ms=29.92 p95_ms=20.59 max_ms=931.33 total=68
+t=212398.7 n=123 res=960x540 avg_fps=59.3 min_fps=12.0 avg_ms=16.87 p95_ms=21.97 max_ms=83.44 total=191
+t=212400.7 n=118 res=960x540 avg_fps=59.0 min_fps=16.2 avg_ms=16.96 p95_ms=23.48 max_ms=61.74 total=309
+t=212402.8 n=89 res=960x540 avg_fps=44.3 min_fps=7.7 avg_ms=22.57 p95_ms=60.13 max_ms=130.55 total=398
+t=212404.8 n=112 res=960x540 avg_fps=55.7 min_fps=20.5 avg_ms=17.95 p95_ms=27.58 max_ms=48.73 total=510
+t=212406.8 n=113 res=960x540 avg_fps=56.4 min_fps=36.3 avg_ms=17.72 p95_ms=20.88 max_ms=27.58 total=623
+t=212408.8 n=113 res=960x540 avg_fps=56.2 min_fps=45.8 avg_ms=17.79 p95_ms=18.58 max_ms=21.83 total=736
+t=212410.8 n=111 res=960x540 avg_fps=55.3 min_fps=22.3 avg_ms=18.08 p95_ms=18.99 max_ms=44.88 total=847
+t=212412.8 n=116 res=960x540 avg_fps=57.9 min_fps=46.6 avg_ms=17.28 p95_ms=19.10 max_ms=21.48 total=963
+t=212414.8 n=118 res=960x540 avg_fps=59.0 min_fps=47.5 avg_ms=16.96 p95_ms=20.49 max_ms=21.07 total=1081
+t=212416.8 n=116 res=960x540 avg_fps=57.7 min_fps=45.1 avg_ms=17.32 p95_ms=20.62 max_ms=22.15 total=1197
+t=212418.8 n=112 res=960x540 avg_fps=55.9 min_fps=37.5 avg_ms=17.88 p95_ms=21.55 max_ms=26.67 total=1309
+t=212420.8 n=110 res=960x540 avg_fps=55.0 min_fps=38.0 avg_ms=18.19 p95_ms=21.81 max_ms=26.33 total=1419
+t=212422.8 n=114 res=960x540 avg_fps=56.5 min_fps=41.3 avg_ms=17.69 p95_ms=21.14 max_ms=24.23 total=1533
+MARKER:TITLE
+t=212424.8 n=101 res=960x540 avg_fps=50.2 min_fps=4.9 avg_ms=19.92 p95_ms=22.57 max_ms=202.46 total=1634
+t=212426.8 n=94 res=960x540 avg_fps=46.7 min_fps=4.6 avg_ms=21.42 p95_ms=24.66 max_ms=217.23 total=1728
+t=212428.8 n=96 res=960x540 avg_fps=47.9 min_fps=34.9 avg_ms=20.89 p95_ms=22.02 max_ms=28.65 total=1824
+t=212430.9 n=100 res=960x540 avg_fps=49.6 min_fps=46.2 avg_ms=20.18 p95_ms=21.23 max_ms=21.65 total=1924
+t=212432.9 n=101 res=960x540 avg_fps=50.1 min_fps=45.9 avg_ms=19.98 p95_ms=20.77 max_ms=21.81 total=2025
+MARKER:MENU
+t=212434.9 n=86 res=960x540 avg_fps=42.8 min_fps=4.8 avg_ms=23.37 p95_ms=25.85 max_ms=208.20 total=2111
+t=212436.9 n=100 res=960x540 avg_fps=49.6 min_fps=42.5 avg_ms=20.16 p95_ms=21.23 max_ms=23.53 total=2211
+t=212438.9 n=99 res=960x540 avg_fps=49.4 min_fps=45.4 avg_ms=20.23 p95_ms=21.29 max_ms=22.02 total=2310
+t=212440.9 n=95 res=960x540 avg_fps=47.5 min_fps=9.5 avg_ms=21.06 p95_ms=23.36 max_ms=105.46 total=2405
+t=212442.9 n=88 res=960x540 avg_fps=43.5 min_fps=9.9 avg_ms=22.99 p95_ms=40.27 max_ms=100.68 total=2493
+t=212444.9 n=105 res=960x540 avg_fps=52.3 min_fps=15.6 avg_ms=19.12 p95_ms=23.60 max_ms=64.10 total=2598
+t=212447.0 n=108 res=960x540 avg_fps=53.8 min_fps=44.9 avg_ms=18.59 p95_ms=19.78 max_ms=22.28 total=2706
+t=212449.0 n=110 res=960x540 avg_fps=54.8 min_fps=6.4 avg_ms=18.26 p95_ms=28.96 max_ms=156.81 total=2816
+t=212451.0 n=120 res=960x540 avg_fps=59.9 min_fps=31.7 avg_ms=16.69 p95_ms=20.93 max_ms=31.54 total=2936
+t=212453.0 n=121 res=960x540 avg_fps=60.0 min_fps=27.9 avg_ms=16.66 p95_ms=22.95 max_ms=35.89 total=3057
+t=212455.0 n=121 res=960x540 avg_fps=60.0 min_fps=52.6 avg_ms=16.66 p95_ms=17.88 max_ms=19.01 total=3178
+t=212457.0 n=120 res=960x540 avg_fps=60.0 min_fps=52.1 avg_ms=16.67 p95_ms=17.72 max_ms=19.20 total=3298
+t=212459.0 n=120 res=960x540 avg_fps=60.0 min_fps=52.6 avg_ms=16.67 p95_ms=17.71 max_ms=19.02 total=3418
+t=212461.0 n=121 res=960x540 avg_fps=60.0 min_fps=49.9 avg_ms=16.67 p95_ms=17.97 max_ms=20.06 total=3539
+t=212463.0 n=120 res=960x540 avg_fps=60.0 min_fps=47.5 avg_ms=16.67 p95_ms=19.95 max_ms=21.05 total=3659
+t=212465.0 n=120 res=960x540 avg_fps=59.9 min_fps=45.7 avg_ms=16.70 p95_ms=19.99 max_ms=21.89 total=3779
+t=212467.0 n=121 res=960x540 avg_fps=60.1 min_fps=47.6 avg_ms=16.63 p95_ms=19.50 max_ms=21.02 total=3900
+MARKER:SPLIT_IDLE
+t=212469.0 n=121 res=960x540 avg_fps=59.9 min_fps=46.6 avg_ms=16.69 p95_ms=20.16 max_ms=21.45 total=4021
+t=212471.1 n=120 res=960x540 avg_fps=59.9 min_fps=18.7 avg_ms=16.69 p95_ms=20.48 max_ms=53.44 total=4141
+t=212473.1 n=121 res=960x540 avg_fps=60.2 min_fps=47.7 avg_ms=16.62 p95_ms=18.49 max_ms=20.97 total=4262
+t=212475.1 n=120 res=960x540 avg_fps=60.0 min_fps=52.1 avg_ms=16.67 p95_ms=17.85 max_ms=19.20 total=4382
+MARKER:SPLIT_ACTIVE
+t=212477.1 n=110 res=960x540 avg_fps=54.6 min_fps=5.4 avg_ms=18.32 p95_ms=23.23 max_ms=185.47 total=4492
+t=212479.1 n=120 res=960x540 avg_fps=60.0 min_fps=31.0 avg_ms=16.68 p95_ms=18.95 max_ms=32.29 total=4612
+t=212481.1 n=120 res=960x540 avg_fps=60.0 min_fps=20.7 avg_ms=16.67 p95_ms=20.07 max_ms=48.28 total=4732
+t=212483.1 n=121 res=960x540 avg_fps=60.0 min_fps=40.1 avg_ms=16.66 p95_ms=18.19 max_ms=24.95 total=4853
+t=212485.1 n=120 res=960x540 avg_fps=60.0 min_fps=35.6 avg_ms=16.67 p95_ms=19.49 max_ms=28.10 total=4973
+t=212487.1 n=120 res=960x540 avg_fps=59.7 min_fps=41.4 avg_ms=16.75 p95_ms=20.29 max_ms=24.17 total=5093
+t=212489.1 n=121 res=960x540 avg_fps=60.3 min_fps=34.6 avg_ms=16.59 p95_ms=21.47 max_ms=28.90 total=5214
+t=212491.1 n=121 res=960x540 avg_fps=60.0 min_fps=43.5 avg_ms=16.66 p95_ms=20.71 max_ms=22.97 total=5335
+t=212493.1 n=110 res=960x540 avg_fps=54.9 min_fps=5.2 avg_ms=18.21 p95_ms=20.18 max_ms=190.90 total=5445

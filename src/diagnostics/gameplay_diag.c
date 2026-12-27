@@ -440,54 +440,96 @@ static void collect_x11_and_gl(JsonWriter *jw) {
     }
     jw_obj_end(jw);
 
-    /* OpenGL probe */
+    /* OpenGL probe (isolated child process so buggy X11/GLX drivers cannot crash diag) */
     jw_obj_begin_key(jw, "opengl");
     void *lgl = dlopen("libGL.so.1", RTLD_LAZY | RTLD_LOCAL);
     jw_bool(jw, "libgl_loadable", lgl != NULL);
     if (lgl && dpy) {
-        typedef void *(*PFN_glXChooseVisual)(Display *, int, int *);
-        typedef void *(*PFN_glXCreateContext)(Display *, void *, void *, int);
-        typedef int (*PFN_glXMakeCurrent)(Display *, XID, void *);
-        typedef void (*PFN_glXDestroyContext)(Display *, void *);
-        typedef XID (*PFN_XRootWindow)(Display *, int);
-        typedef XID (*PFN_XCreateSimpleWindow)(Display *, XID, int, int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long);
-        typedef int (*PFN_XDestroyWindow)(Display *, XID);
-        typedef const unsigned char *(*PFN_glGetString)(unsigned int);
-        typedef int (*PFN_glXQueryVersion)(Display *, int *, int *);
+        int pfds[2] = { -1, -1 };
+        if (pipe(pfds) == 0) {
+            pid_t pid = fork();
+            if (pid == 0) {
+                close(pfds[0]);
+                typedef void *(*PFN_glXChooseVisual)(Display *, int, int *);
+                typedef void *(*PFN_glXCreateContext)(Display *, void *, void *, int);
+                typedef int (*PFN_glXMakeCurrent)(Display *, XID, void *);
+                typedef void (*PFN_glXDestroyContext)(Display *, void *);
+                typedef XID (*PFN_XRootWindow)(Display *, int);
+                typedef XID (*PFN_XCreateSimpleWindow)(Display *, XID, int, int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long);
+                typedef int (*PFN_XDestroyWindow)(Display *, XID);
+                typedef const unsigned char *(*PFN_glGetString)(unsigned int);
+                typedef int (*PFN_glXQueryVersion)(Display *, int *, int *);
 
-        PFN_glXQueryVersion qv = (PFN_glXQueryVersion)dlsym(lgl, "glXQueryVersion");
-        int maj = 0, min = 0;
-        if (qv && qv(dpy, &maj, &min)) {
-            char vbuf[32];
-            snprintf(vbuf, sizeof(vbuf), "%d.%d", maj, min);
-            jw_str(jw, "glx_version", vbuf);
-        }
-        PFN_glXChooseVisual cv = (PFN_glXChooseVisual)dlsym(lgl, "glXChooseVisual");
-        PFN_glXCreateContext cc = (PFN_glXCreateContext)dlsym(lgl, "glXCreateContext");
-        PFN_glXMakeCurrent mc = (PFN_glXMakeCurrent)dlsym(lgl, "glXMakeCurrent");
-        PFN_glXDestroyContext dc = (PFN_glXDestroyContext)dlsym(lgl, "glXDestroyContext");
-        PFN_glGetString gs = (PFN_glGetString)dlsym(lgl, "glGetString");
-        PFN_XDefaultScreen pDefScr = (PFN_XDefaultScreen)dlsym(lx11, "XDefaultScreen");
-        PFN_XRootWindow pRoot = (PFN_XRootWindow)dlsym(lx11, "XRootWindow");
-        PFN_XCreateSimpleWindow pWin = (PFN_XCreateSimpleWindow)dlsym(lx11, "XCreateSimpleWindow");
-        PFN_XDestroyWindow pDel = (PFN_XDestroyWindow)dlsym(lx11, "XDestroyWindow");
-        if (cv && cc && mc && dc && gs && pDefScr && pRoot && pWin && pDel) {
-            int attr[] = { 4 /*GLX_RGBA*/, 5 /*GLX_DOUBLEBUFFER*/, 0 };
-            int scr = pDefScr(dpy);
-            void *vi = cv(dpy, scr, attr);
-            if (vi) {
-                void *ctx = cc(dpy, vi, NULL, 1);
-                XID win = pWin(dpy, pRoot(dpy, scr), 0, 0, 16, 16, 0, 0, 0);
-                if (ctx && win && mc(dpy, win, ctx)) {
-                    jw_str(jw, "vendor", (const char *)gs(0x1F00));
-                    jw_str(jw, "renderer", (const char *)gs(0x1F01));
-                    jw_str(jw, "version", (const char *)gs(0x1F02));
-                    jw_str(jw, "glsl_version", (const char *)gs(0x8B8C));
-                    mc(dpy, 0, NULL);
+                Display *cdpy = ((PFN_XOpenDisplay)dlsym(lx11, "XOpenDisplay"))(NULL);
+                if (!cdpy) _exit(10);
+                FILE *out = fdopen(pfds[1], "w");
+                if (!out) _exit(11);
+                PFN_glXQueryVersion qv = (PFN_glXQueryVersion)dlsym(lgl, "glXQueryVersion");
+                int maj = 0, min = 0;
+                if (qv && qv(cdpy, &maj, &min)) fprintf(out, "glx=%d.%d\n", maj, min);
+                PFN_glXChooseVisual cv = (PFN_glXChooseVisual)dlsym(lgl, "glXChooseVisual");
+                PFN_glXCreateContext cc = (PFN_glXCreateContext)dlsym(lgl, "glXCreateContext");
+                PFN_glXMakeCurrent mc = (PFN_glXMakeCurrent)dlsym(lgl, "glXMakeCurrent");
+                PFN_glXDestroyContext dc = (PFN_glXDestroyContext)dlsym(lgl, "glXDestroyContext");
+                PFN_glGetString gs = (PFN_glGetString)dlsym(lgl, "glGetString");
+                PFN_XDefaultScreen pDefScr = (PFN_XDefaultScreen)dlsym(lx11, "XDefaultScreen");
+                PFN_XRootWindow pRoot = (PFN_XRootWindow)dlsym(lx11, "XRootWindow");
+                PFN_XCreateSimpleWindow pWin = (PFN_XCreateSimpleWindow)dlsym(lx11, "XCreateSimpleWindow");
+                PFN_XDestroyWindow pDel = (PFN_XDestroyWindow)dlsym(lx11, "XDestroyWindow");
+                if (cv && cc && mc && dc && gs && pDefScr && pRoot && pWin && pDel) {
+                    int attr[] = { 4 /*GLX_RGBA*/, 5 /*GLX_DOUBLEBUFFER*/, 0 };
+                    int scr = pDefScr(cdpy);
+                    void *vi = cv(cdpy, scr, attr);
+                    if (vi) {
+                        void *ctx = cc(cdpy, vi, NULL, 1);
+                        XID win = pWin(cdpy, pRoot(cdpy, scr), 0, 0, 16, 16, 0, 0, 0);
+                        if (ctx && win && mc(cdpy, win, ctx)) {
+                            const char *v;
+                            if ((v = (const char *)gs(0x1F00))) fprintf(out, "vendor=%s\n", v);
+                            if ((v = (const char *)gs(0x1F01))) fprintf(out, "renderer=%s\n", v);
+                            if ((v = (const char *)gs(0x1F02))) fprintf(out, "version=%s\n", v);
+                            if ((v = (const char *)gs(0x8B8C))) fprintf(out, "glsl=%s\n", v);
+                            mc(cdpy, 0, NULL);
+                        }
+                        if (ctx) dc(cdpy, ctx);
+                        if (win) pDel(cdpy, win);
+                    }
                 }
-                if (ctx) dc(dpy, ctx);
-                if (win) pDel(dpy, win);
+                fclose(out);
+                _exit(0);
+            } else if (pid > 0) {
+                close(pfds[1]);
+                char pbuf[2048];
+                ssize_t n = read(pfds[0], pbuf, sizeof(pbuf) - 1);
+                if (n < 0) n = 0;
+                pbuf[n] = '\0';
+                close(pfds[0]);
+                int status = 0;
+                waitpid(pid, &status, 0);
+                if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+                    jw_str(jw, "probe_status", "ok");
+                    char *save = NULL;
+                    for (char *ln = strtok_r(pbuf, "\n", &save); ln; ln = strtok_r(NULL, "\n", &save)) {
+                        if (strncmp(ln, "glx=", 4) == 0) jw_str(jw, "glx_version", ln + 4);
+                        else if (strncmp(ln, "vendor=", 7) == 0) jw_str(jw, "vendor", ln + 7);
+                        else if (strncmp(ln, "renderer=", 9) == 0) jw_str(jw, "renderer", ln + 9);
+                        else if (strncmp(ln, "version=", 8) == 0) jw_str(jw, "version", ln + 8);
+                        else if (strncmp(ln, "glsl=", 5) == 0) jw_str(jw, "glsl_version", ln + 5);
+                    }
+                } else if (WIFSIGNALED(status)) {
+                    jw_str(jw, "probe_status", "crashed");
+                    jw_i64(jw, "signal", WTERMSIG(status));
+                } else {
+                    jw_str(jw, "probe_status", "failed");
+                    jw_i64(jw, "exit_code", WEXITSTATUS(status));
+                }
+            } else {
+                close(pfds[0]);
+                close(pfds[1]);
+                jw_str(jw, "probe_status", "fork_error");
             }
+        } else {
+            jw_str(jw, "probe_status", "pipe_error");
         }
     } else {
         jw_str(jw, "status", dpy ? "libgl_missing" : "skipped_no_x11_display");

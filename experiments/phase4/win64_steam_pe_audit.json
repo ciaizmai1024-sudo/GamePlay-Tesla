@@ -1,0 +1,324 @@
+{
+  "root": "/home/wubin/github/GamePlay-Tesla/experiments/phase4/tmp/win64_steam",
+  "total_bytes": 622440893,
+  "total_gib": 0.58,
+  "summary": {
+    "exe_total": 23,
+    "exe_x86_64": 14,
+    "exe_x86_32": 9,
+    "dll_total": 75,
+    "dll_x86_64": 55,
+    "dll_x86_32": 20
+  },
+  "exes": [
+    {
+      "path": "WriteMiniDump.exe",
+      "size_bytes": 284456,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/SteamService.exe",
+      "size_bytes": 4133528,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/cef/cef.win64/steamwebhelper.exe",
+      "size_bytes": 10010776,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/drivers.exe",
+      "size_bytes": 7496888,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/fossilize-replay.exe",
+      "size_bytes": 2001048,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/fossilize-replay64.exe",
+      "size_bytes": 2615448,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/gldriverquery.exe",
+      "size_bytes": 46880,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/gldriverquery64.exe",
+      "size_bytes": 963872,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/hardwareupdater/hardwareupdater.exe",
+      "size_bytes": 8718056,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/secure_desktop_capture.exe",
+      "size_bytes": 6254744,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/steam_monitor.exe",
+      "size_bytes": 690328,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/steamxboxutil.exe",
+      "size_bytes": 645272,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/steamxboxutil64.exe",
+      "size_bytes": 769176,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/vulkandriverquery.exe",
+      "size_bytes": 168600,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/vulkandriverquery64.exe",
+      "size_bytes": 210584,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/x64launcher.exe",
+      "size_bytes": 422040,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/x86launcher.exe",
+      "size_bytes": 402584,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "gameoverlayui64.exe",
+      "size_bytes": 415896,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "steam.exe",
+      "size_bytes": 8328344,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "steamerrorreporter.exe",
+      "size_bytes": 719000,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "steamerrorreporter64.exe",
+      "size_bytes": 806040,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "steamsysinfo.exe",
+      "size_bytes": 1441432,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "streaming_client.exe",
+      "size_bytes": 13842072,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "key_files": [
+    {
+      "path": "bin/cef/cef.win64/d3dcompiler_47.dll",
+      "size_bytes": 4742296,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/cef/cef.win64/msvcp140.dll",
+      "size_bytes": 548504,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/cef/cef.win64/vcruntime140.dll",
+      "size_bytes": 115352,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/cef/cef.win64/vcruntime140_1.dll",
+      "size_bytes": 40600,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/x64launcher.exe",
+      "size_bytes": 422040,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "bin/x86launcher.exe",
+      "size_bytes": 402584,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/xinput1_3.dll",
+      "size_bytes": 68888,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "d3dcompiler_46.dll",
+      "size_bytes": 3231696,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "d3dcompiler_46_64.dll",
+      "size_bytes": 3873264,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "x86_32_files": [
+    {
+      "path": "CSERHelper.dll",
+      "size_bytes": 124440,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "GameOverlayRenderer.dll",
+      "size_bytes": 1273496,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "Steam.dll",
+      "size_bytes": 545944,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "Steam2.dll",
+      "size_bytes": 2882984,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "SteamOverlayVulkanLayer.dll",
+      "size_bytes": 389272,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "VkLayer_steam_fossilize.dll",
+      "size_bytes": 555160,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "WriteMiniDump.exe",
+      "size_bytes": 284456,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/SteamService.dll",
+      "size_bytes": 4972696,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/SteamService.exe",
+      "size_bytes": 4133528,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/audio.dll",
+      "size_bytes": 196760,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/cpuidsdk.dll",
+      "size_bytes": 3583360,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/drivers.exe",
+      "size_bytes": 7496888,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/fossilize-replay.exe",
+      "size_bytes": 2001048,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/gldriverquery.exe",
+      "size_bytes": 46880,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/mss32.dll",
+      "size_bytes": 440320,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/nattypeprobe.dll",
+      "size_bytes": 171160,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/steamxboxutil.exe",
+      "size_bytes": 645272,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/vulkandriverquery.exe",
+      "size_bytes": 168600,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/x86launcher.exe",
+      "size_bytes": 402584,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/xinput1_3.dll",
+      "size_bytes": 68888,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/xpad.dll",
+      "size_bytes": 68888,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "crashhandler.dll",
+      "size_bytes": 421528,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "d3dcompiler_46.dll",
+      "size_bytes": 3231696,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "steamclient.dll",
+      "size_bytes": 23238808,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "steamerrorreporter.exe",
+      "size_bytes": 719000,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "steamwebrtc.dll",
+      "size_bytes": 4769640,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "tier0_s.dll",
+      "size_bytes": 371864,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "video.dll",
+      "size_bytes": 4252824,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "vstdlib_s.dll",
+      "size_bytes": 415384,
+      "arch": "x86-32 (I386)"
+    }
+  ]
+}

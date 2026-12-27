@@ -1,0 +1,17 @@
+{
+  "game_name": "SuperTuxKart 1.5 (native Linux x86_64)",
+  "elf_architecture": "ELF 64-bit LSB pie executable, x86-64",
+  "glibc_required": "GLIBC_2.27",
+  "missing_libraries": [],
+  "opengl_version": "4.6 (Core Profile) Mesa 25.0.7 (GLSL 4.6)",
+  "gpu_renderer": "AMD Radeon Vega 1 Graphics (radeonsi, raven, ACO, DRM 3.42, 5.4.302-INFOZ)",
+  "resolution": "1920x1200 (fullscreen)",
+  "average_fps": 60.00,
+  "minimum_fps": 57.71,
+  "fps_notes": "30-min steady-state (n=3523): avg 60.00, min 57.71, max 62.30 at native 1920x1200 fullscreen (8 AI karts, abyss track). All samples incl. loading (n=3533): avg 59.94, min 1.34.",
+  "cpu_usage": "24.12% of 1 core avg (3.02% total 8-thread CPU; range 23.60%-34.90% of 1 core)",
+  "gpu_usage": "70.34% avg (range 65%-78%); GPU temp 27.2C avg (27.0-28.0C)",
+  "audio_status": "PASS (OpenAL 1.22.2 + ALSA plughw:0,0 Stereo Float32 44100Hz initialized cleanly; PipeWire default hits mod.rt D-Bus without workaround)",
+  "controller_status": "NO_GAMEPAD_DETECTED (SDL 2.32.0 bundled; physical gamepad not attached during test)",
+  "soak_test_30min": "PASS (PASS_1800S, 1801s / 180 samples / 3533 FPS samples, 0 crashes, clean shutdown, RSS 226.9 -> 232.2 MB, drift +5.3 MB)"
+}

@@ -1,0 +1,61 @@
+#!/bin/sh
+# tesla-proton-entry — Steam Compatibility Tool adapter for tesla-proton (require_tool_appid=0).
+# Invoked by Linux Steam (steamrt64) as: ./tesla-proton-entry <verb> <exe> [args...]
+# Uses STEAM_COMPAT_DATA_PATH as per-game isolated pure x86_64 WINEPREFIX.
+set -eu
+
+VERB="${1:-waitforexitandrun}"
+shift || true
+
+case "$VERB" in
+  waitforexitandrun|run|runinprefix)
+    ;;
+  getcompatpath|getnativepath)
+    printf '%s\n' "${1:-}"
+    exit 0
+    ;;
+  *)
+    echo "[tesla-proton-entry] unsupported verb: $VERB" >&2
+    exit 2
+    ;;
+esac
+
+if [ $# -lt 1 ]; then
+  echo "[tesla-proton-entry] missing target executable" >&2
+  exit 1
+fi
+
+GAME_EXE="$1"
+shift
+
+COMPAT_DATA="${STEAM_COMPAT_DATA_PATH:-/mnt/steam/games/default}"
+RUNTIME_ROOT="${RUNTIME_ROOT:-/mnt/steam/runtime}"
+DXVK_VER="${DXVK_VER:-3.2.1}"
+WINE_BIN="${WINE_BIN:-/usr/bin/wine64}"
+DXVK_DIR="$RUNTIME_ROOT/dxvk/dxvk-${DXVK_VER}/x64"
+
+PREFIX="$COMPAT_DATA/pfx"
+LOGS="$COMPAT_DATA/logs"
+MARKER="$PREFIX/.dxvk_version"
+mkdir -p "$PREFIX" "$LOGS"
+
+export WINEPREFIX="$PREFIX"
+export WINEARCH="win64"
+export WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b;d3d10core=n,b;d3d9=n,b;winemenubuilder.exe=d;mscoree,mshtml="
+export DBUS_SYSTEM_BUS_ADDRESS="${DBUS_SYSTEM_BUS_ADDRESS:-unix:path=/nonexistent}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/nonexistent}"
+export DXVK_LOG_PATH="${DXVK_LOG_PATH:-$LOGS}"
+export DXVK_STATE_CACHE_PATH="${DXVK_STATE_CACHE_PATH:-$LOGS}"
+
+if [ ! -d "$PREFIX/drive_c/windows/system32" ]; then
+  "$WINE_BIN" wineboot -u >"$LOGS/wineboot.log" 2>&1 || true
+fi
+
+CUR_VER=""
+[ -f "$MARKER" ] && CUR_VER="$(cat "$MARKER" 2>/dev/null || true)"
+if [ -d "$DXVK_DIR" ] && [ "$CUR_VER" != "$DXVK_VER" ]; then
+  cp -f "$DXVK_DIR"/*.dll "$PREFIX/drive_c/windows/system32/"
+  printf '%s\n' "$DXVK_VER" > "$MARKER"
+fi
+
+exec "$WINE_BIN" "$GAME_EXE" "$@"

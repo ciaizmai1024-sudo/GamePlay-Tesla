@@ -43,8 +43,10 @@ run_d3d11_backend() {
     export WINEPREFIX="$prefix"
     export WINEARCH=win64
     export WINEDEBUG=-all
+    export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/tmp/.cache}"
     export DXVK_LOG_PATH="$OUT_DIR"
     export DXVK_CONFIG_FILE="$OUT_DIR/dxvk.conf"
+    mkdir -p "$XDG_CACHE_HOME"
     cat > "$DXVK_CONFIG_FILE" <<EOF
 dxvk.enableAsync = False
 # Uncapped for benchmark; use dxvk.maxFrameRate = 30 for gameplay
@@ -57,7 +59,7 @@ EOF
         cp -f "$dxvk_dir"/d3d11.dll "$dxvk_dir"/dxgi.dll "$prefix/drive_c/windows/system32/"
         export WINEDLLOVERRIDES="d3d11=n,b;dxgi=n,b"
     else
-        export WINEDLLOVERRIDES=""
+        export WINEDLLOVERRIDES="d3d11=b;dxgi=b"
     fi
 
     echo "=== Backend: $backend ==="

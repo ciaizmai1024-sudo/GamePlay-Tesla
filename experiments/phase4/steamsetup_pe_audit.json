@@ -1,0 +1,73 @@
+{
+  "root": "/home/wubin/github/GamePlay-Tesla/experiments/phase4/tmp/setup_unpacked",
+  "total_bytes": 7715053,
+  "total_gib": 0.007,
+  "summary": {
+    "exe_total": 3,
+    "exe_x86_64": 0,
+    "exe_x86_32": 3,
+    "dll_total": 5,
+    "dll_x86_64": 0,
+    "dll_x86_32": 5
+  },
+  "exes": [
+    {
+      "path": "Steam.exe",
+      "size_bytes": 4379496,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/SteamService.exe",
+      "size_bytes": 2654568,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "uninstall.exe",
+      "size_bytes": 159480,
+      "arch": "x86-32 (I386)"
+    }
+  ],
+  "key_files": [],
+  "x86_32_files": [
+    {
+      "path": "$PLUGINSDIR/StdUtils.dll",
+      "size_bytes": 113000,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "$PLUGINSDIR/System.dll",
+      "size_bytes": 23400,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "$PLUGINSDIR/nsDialogs.dll",
+      "size_bytes": 21352,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "$PLUGINSDIR/nsExec.dll",
+      "size_bytes": 18280,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "$PLUGINSDIR/nsProcess.dll",
+      "size_bytes": 16232,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "Steam.exe",
+      "size_bytes": 4379496,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "bin/SteamService.exe",
+      "size_bytes": 2654568,
+      "arch": "x86-32 (I386)"
+    },
+    {
+      "path": "uninstall.exe",
+      "size_bytes": 159480,
+      "arch": "x86-32 (I386)"
+    }
+  ]
+}

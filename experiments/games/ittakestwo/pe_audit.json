@@ -1,0 +1,33 @@
+{
+  "root": "/mnt/upan128G/SteamLibrary/steamapps/common/ItTakesTwo",
+  "total_bytes": 48306095150,
+  "total_gib": 44.989,
+  "summary": {
+    "exe_total": 1,
+    "exe_x86_64": 1,
+    "exe_x86_32": 0,
+    "dll_total": 17,
+    "dll_x86_64": 17,
+    "dll_x86_32": 0
+  },
+  "exes": [
+    {
+      "path": "Nuts/Binaries/Win64/ItTakesTwo.exe",
+      "size_bytes": 133720648,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "key_files": [
+    {
+      "path": "Engine/Binaries/ThirdParty/Windows/XAudio2_9/x64/xaudio2_9redist.dll",
+      "size_bytes": 847440,
+      "arch": "x86-64 (AMD64)"
+    },
+    {
+      "path": "Nuts/Binaries/Win64/steam_api64.dll",
+      "size_bytes": 296408,
+      "arch": "x86-64 (AMD64)"
+    }
+  ],
+  "x86_32_files": []
+}

@@ -1,0 +1,41 @@
+timestamp_utc=2026-12-26T07:29:28Z
+Linux infoz 5.4.302-INFOZ #1 SMP PREEMPT Tue Jan 1 00:00:00 UTC 1980 x86_64 GNU/Linux
+ 23:29:28 up 1 day, 19:12,  0 users,  load average: 1.25, 1.06, 1.14
+--- MEMORY ---
+               total        used        free      shared  buff/cache   available
+Mem:           15777        6483        1974         269        8115        9294
+Swap:          26434          23       26411
+MemTotal:       16156116 kB
+MemFree:         2021768 kB
+MemAvailable:    9517448 kB
+SwapTotal:      27069348 kB
+SwapFree:       27045656 kB
+--- DISK ---
+Filesystem                Size      Used Available Use% Mounted on
+/dev/loop2               29.4G      3.8G     24.1G  13% /mnt/steam
+/dev/mapper/tlc-appsusr.crypt
+                        172.1G     14.1G    158.0G   8% /opt/games/usr
+tmpfs                     7.7G    251.8M      7.5G   3% /tmp
+--- GPU / TEMP ---
+30
+22000
+246992896
+1410990080
+--- STOCK TOP PROCESSES ---
+  PID USER     %CPU %MEM   RSS COMMAND
+29982 tesla    19.5  5.7 925968 QtCar
+10337 valhalla  0.1  2.7 446084 valhalla_server
+20527 godot     3.6  1.5 251836 godot
+16816 tmserver  1.7  1.4 241348 QtCarTMServer
+12610 tesla     2.7  0.9 152052 QtCarServer
+16418 gpsmana+  4.1  0.8 143432 QtCarGpsManager
+19481 tesla     9.0  0.7 127168 supertuxkart
+12516 tesla     6.7  0.7 118280 QtCarVehicle
+ 7013 root      0.0  0.6 104052 odin
+30607 tesla     2.1  0.5 96580 carplay-allplay
+ 4912 qtaudiod  1.0  0.5 81632 QtCarAudiod
+16691 qtdvser+  2.6  0.4 77092 QtCarDvServer
+17644 vaultd    0.0  0.4 75772 vaultd
+18704 mediase+  0.3  0.4 74960 QtCarMediaServe
+--- LEFT-OVER GAME PROCS ---
+19481

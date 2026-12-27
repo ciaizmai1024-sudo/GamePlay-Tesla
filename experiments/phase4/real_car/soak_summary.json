@@ -1,0 +1,104 @@
+{
+  "samples": 62,
+  "start_utc": "2026-12-26T08:05:42Z",
+  "end_utc": "2026-12-26T08:21:15Z",
+  "elapsed_s_max": 933,
+  "metrics": {
+    "steam_procs": {
+      "min": 7.0,
+      "avg": 7.0,
+      "max": 7.0,
+      "start": 7.0,
+      "end": 7.0,
+      "drift": 0.0
+    },
+    "steam_cpu_pct": {
+      "min": 3.8,
+      "avg": 3.98,
+      "max": 4.4,
+      "start": 4.4,
+      "end": 3.8,
+      "drift": -0.6
+    },
+    "steam_rss_mb": {
+      "min": 1726.0,
+      "avg": 1726.0,
+      "max": 1726.0,
+      "start": 1726.0,
+      "end": 1726.0,
+      "drift": 0.0
+    },
+    "steam_pss_mb": {
+      "min": 1564.0,
+      "avg": 1564.0,
+      "max": 1564.0,
+      "start": 1564.0,
+      "end": 1564.0,
+      "drift": 0.0
+    },
+    "steam_uss_mb": {
+      "min": 1533.0,
+      "avg": 1533.0,
+      "max": 1533.0,
+      "start": 1533.0,
+      "end": 1533.0,
+      "drift": 0.0
+    },
+    "qtcar_alive": {
+      "min": 1.0,
+      "avg": 1.0,
+      "max": 1.0,
+      "start": 1.0,
+      "end": 1.0,
+      "drift": 0.0
+    },
+    "qtcar_cpu": {
+      "min": 19.2,
+      "avg": 19.27,
+      "max": 19.3,
+      "start": 19.3,
+      "end": 19.2,
+      "drift": -0.1
+    },
+    "mem_avail_mb": {
+      "min": 8741.0,
+      "avg": 8797.89,
+      "max": 8854.0,
+      "start": 8741.0,
+      "end": 8820.0,
+      "drift": 79.0
+    },
+    "gpu_pct": {
+      "min": 0.0,
+      "avg": 3.06,
+      "max": 69.0,
+      "start": 0.0,
+      "end": 0.0,
+      "drift": 0.0
+    },
+    "gpu_temp_c": {
+      "min": 22.0,
+      "avg": 22.0,
+      "max": 22.0,
+      "start": 22.0,
+      "end": 22.0,
+      "drift": 0.0
+    },
+    "vram_mb": {
+      "min": 227.8,
+      "avg": 228.57,
+      "max": 237.3,
+      "start": 237.3,
+      "end": 227.8,
+      "drift": -9.5
+    },
+    "gtt_mb": {
+      "min": 933.3,
+      "avg": 939.45,
+      "max": 942.8,
+      "start": 933.3,
+      "end": 938.8,
+      "drift": 5.5
+    }
+  }
+}
