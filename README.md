@@ -4,7 +4,7 @@
 
 <h1 align="center">GamePlay-Tesla</h1>
 
-<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.1</strong></p>
+<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.2</strong></p>
 
 <p align="center">
   <a href="#功能特性">功能</a> ·
