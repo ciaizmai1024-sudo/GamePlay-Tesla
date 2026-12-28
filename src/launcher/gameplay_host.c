@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/statvfs.h>
 #include <sys/types.h>
@@ -30,7 +31,13 @@
 #include "steam_overlay.h"
 
 static volatile sig_atomic_t g_stop = 0;
-static void on_sig(int sig) { (void)sig; g_stop = 1; }
+static volatile sig_atomic_t g_worker_pid = 0;
+static volatile sig_atomic_t g_session_pid = 0;
+static void on_sig(int sig) {
+    (void)sig;
+    g_stop = 1;
+    if (g_worker_pid > 0) kill((pid_t)g_worker_pid, SIGTERM);
+}
 static int ignore_x_err(Display *d, XErrorEvent *e) { (void)d; (void)e; return 0; }
 
 typedef struct {
@@ -75,6 +82,7 @@ typedef struct {
     int last_mode_prop;
     int qtcar_managed;
     pid_t session_pid;
+    int64_t display_ready_deadline;
     Display *dpy;
     Window root;
     Window win;
@@ -90,6 +98,23 @@ typedef struct {
     int touch_last_gy;
     int touch_scroll_accum;
 } host_state_t;
+
+// Keep the supervising process independent of Xlib. A fatal I/O callback
+// cannot safely reconnect or return to Xlib on the failed display.
+enum { GPT_NESTED_X_LOST = 75 };
+static host_state_t *io_host;
+
+static void on_nested_timeout(int sig) {
+    (void)sig;
+    static const char msg[] = "gameplay-host: nested X11 handshake timed out\n";
+    ssize_t ignored = write(STDERR_FILENO, msg, sizeof(msg) - 1);
+    (void)ignored;
+    if (g_session_pid > 0) {
+        kill(-(pid_t)g_session_pid, SIGKILL);
+        kill((pid_t)g_session_pid, SIGKILL);
+    }
+    _exit(g_stop ? 0 : GPT_NESTED_X_LOST);
+}
 
 static void fmt_bytes(uint64_t b, char *out, size_t sz) {
     double gb = (double)b / (1024.0 * 1024.0 * 1024.0);
@@ -118,11 +143,50 @@ static void refresh_library(host_state_t *st) {
     st->pending_delete_idx = -1;
 }
 
+static void terminate_session(host_state_t *st) {
+    pid_t pid = st->session_pid;
+    if (pid <= 0) return;
+    // Only signal the child we launched, never any other gamescope or Wine.
+    kill(-pid, SIGTERM);
+    kill(pid, SIGTERM); // The child may not have called setsid yet.
+    for (int i = 0; i < 20; ++i) {
+        siginfo_t info = {0};
+        if (waitid(P_PID, (id_t)pid, &info, WEXITED | WNOHANG | WNOWAIT) < 0) {
+            if (errno == EINTR) continue;
+            if (errno == ECHILD) { st->session_pid = -1; g_session_pid = 0; return; }
+            break;
+        }
+        if (info.si_pid == pid) break;
+        usleep(100000);
+    }
+    // Keep the leader unreaped until after signalling its group. Gamescope
+    // can leave a forked helper and another Xwayland even after it exits.
+    kill(-pid, SIGKILL);
+    kill(pid, SIGKILL);
+    waitpid(pid, NULL, WNOHANG);
+    st->session_pid = -1;
+    g_session_pid = 0;
+}
+
+static int on_x_io_error(Display *dpy) {
+    int nested = io_host && io_host->dpy && dpy != io_host->dpy;
+    int code = g_stop ? 0 : nested ? GPT_NESTED_X_LOST : 1;
+    const char *msg = nested ? "gameplay-host: nested Xwayland connection lost\n" :
+                               "gameplay-host: primary X11 connection lost\n";
+    ssize_t ignored = write(STDERR_FILENO, msg, strlen(msg));
+    (void)ignored;
+    if (io_host) terminate_session(io_host);
+    _exit(code);
+}
+
 static void stop_session(host_state_t *st) {
     if (st->gs_dpy) {
+        alarm(5);
         XCloseDisplay(st->gs_dpy);
+        alarm(0);
         st->gs_dpy = NULL;
     }
+    st->display_ready_deadline = 0;
     st->gs_win = None;
     st->refresh_canvas_ms = 0;
     st->restore_canvas = 0;
@@ -135,19 +199,7 @@ static void stop_session(host_state_t *st) {
     st->touch_down = 0;
     st->touch_scrolling = 0;
     st->touch_btn_pressed = 0;
-    if (st->session_pid > 0) {
-        kill(-st->session_pid, SIGTERM);
-        for (int i = 0; i < 20; ++i) {
-            if (waitpid(st->session_pid, NULL, WNOHANG) > 0) {
-                st->session_pid = -1;
-                return;
-            }
-            usleep(100000);
-        }
-        kill(-st->session_pid, SIGKILL);
-        waitpid(st->session_pid, NULL, WNOHANG);
-        st->session_pid = -1;
-    }
+    terminate_session(st);
 }
 
 static int is_gamescope_window(Display *dpy, Window w) {
@@ -306,7 +358,12 @@ static int ensure_gs_xtest(host_state_t *st) {
     }
     if (!st->gs_dpy && st->gs_win != None) {
         char disp[16] = "";
+        // Gamescope can leave a listening socket behind without an Xwayland
+        // process; XOpenDisplay may then block indefinitely during setup.
+        alarm(5);
         st->gs_dpy = open_gamescope_display(st, disp, sizeof(disp));
+        alarm(0);
+        if (st->gs_dpy) st->display_ready_deadline = 0;
         if (st->gs_dpy || !st->xtst_logged) {
             st->xtst_logged = 1;
             int rw = st->gs_dpy ? DisplayWidth(st->gs_dpy, DefaultScreen(st->gs_dpy)) : 0;
@@ -772,9 +829,12 @@ static void start_session(host_state_t *st) {
     stop_session(st);
     st->session_closed = 0;
     st->side_canvas = !st->fullscreen;
+    pid_t owner = getpid();
     pid_t pid = fork();
     if (pid == 0) {
-        setsid();
+        signal(SIGTERM, SIG_DFL);
+        signal(SIGINT, SIG_DFL);
+        if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != owner || setsid() < 0) _exit(1);
         char mode_arg[16];
         snprintf(mode_arg, sizeof(mode_arg), "%s", st->fullscreen ? "full" : "side");
         char *args[8];
@@ -789,6 +849,8 @@ static void start_session(host_state_t *st) {
     }
     if (pid > 0) {
         st->session_pid = pid;
+        g_session_pid = pid;
+        st->display_ready_deadline = monotonic_ms() + 30000;
         snprintf(st->status_msg, sizeof(st->status_msg),
                  st->fullscreen ? "Starting Fullscreen Steam (FSR 1.0)..." : "Starting Steam login UI (gamescope :1)...");
     }
@@ -807,6 +869,14 @@ static void derive_library_root(const char *steamapps_dir, char *out, size_t sz)
 
 static int run_storage_cmd(host_state_t *st, const char *action, uint64_t appid) {
     if (!st->storage_script[0]) return -1;
+    const char *steam_display = NULL;
+    if (strcmp(action, "launch") == 0) {
+        if (!ensure_gs_xtest(st)) {
+            snprintf(st->status_msg, sizeof(st->status_msg), "Steam display not ready; try again shortly");
+            return -1;
+        }
+        steam_display = DisplayString(st->gs_dpy);
+    }
     const char *src_steamapps = st->steamapps_dir;
     for (int i = 0; i < st->game_count; ++i) {
         if (st->games[i].appid == appid && st->games[i].steamapps_path[0]) {
@@ -820,6 +890,7 @@ static int run_storage_cmd(host_state_t *st, const char *action, uint64_t appid)
     pid_t pid = fork();
     if (pid == 0) {
         setenv("GPT_STEAM_LIBRARY", lib_root, 1);
+        if (steam_display) setenv("GPT_STEAM_DISPLAY", steam_display, 1);
         if (strcmp(action, "delete") == 0) {
             execl(st->storage_script, st->storage_script, "delete", idbuf, "--yes", (char *)NULL);
         } else {
@@ -1216,7 +1287,7 @@ static void handle_ipc(host_state_t *st, int cfd) {
 static int setup_socket(const char *path) {
     struct sockaddr_un sa;
     if (!path || strlen(path) >= sizeof(sa.sun_path)) return -1;
-    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) return -1;
     unlink(path);
     memset(&sa, 0, sizeof(sa));
@@ -1230,7 +1301,7 @@ static int setup_socket(const char *path) {
     return fd;
 }
 
-int main(int argc, char **argv) {
+static int run_worker(int argc, char **argv, int recovering, int manual_start) {
     host_state_t st;
     memset(&st, 0, sizeof(st));
     st.width = GPT_SIDE_WIDTH;
@@ -1259,9 +1330,14 @@ int main(int argc, char **argv) {
         }
     }
 
-    signal(SIGINT, on_sig);
-    signal(SIGTERM, on_sig);
+    if (recovering) {
+        st.fullscreen = 0;
+        st.park_confirmed = 0;
+    }
+    io_host = &st;
+    signal(SIGALRM, on_nested_timeout);
     XSetErrorHandler(ignore_x_err);
+    XSetIOErrorHandler(on_x_io_error);
 
     st.dpy = XOpenDisplay(NULL);
     if (!st.dpy) {
@@ -1311,7 +1387,12 @@ int main(int argc, char **argv) {
 
     st.listen_fd = setup_socket(st.sock_path);
     refresh_library(&st);
-    start_session(&st);
+    if (manual_start) {
+        st.session_closed = 1;
+        snprintf(st.status_msg, sizeof(st.status_msg), "Steam display stopped again - tap Steam to retry");
+    } else if (!g_stop) {
+        start_session(&st);
+    }
     render(&st);
 
     int xfd = ConnectionNumber(st.dpy);
@@ -1376,12 +1457,20 @@ int main(int argc, char **argv) {
         Window previous_game = st.game_window;
         maybe_focus_steam_main(&st);
         if (st.game_window != previous_game) render(&st);
+        if (!g_stop && st.display_ready_deadline && monotonic_ms() >= st.display_ready_deadline &&
+            (!st.gs_win || (!st.tab_library && st.fn_xtst_motion && !st.gs_dpy))) {
+            fprintf(stderr, "gameplay-host: nested display did not become ready\n");
+            terminate_session(&st);
+            return GPT_NESTED_X_LOST;
+        }
         sync_from_qtcar_state(&st);
         // Reap exited background children without breaking waitpid() in delete/stop paths.
         pid_t reaped;
         while ((reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
             if (reaped == st.session_pid) {
                 st.session_pid = -1;
+                g_session_pid = 0;
+                st.display_ready_deadline = 0;
                 st.gs_win = None;
                 st.game_window = None;
             }
@@ -1398,5 +1487,52 @@ int main(int argc, char **argv) {
     XFreeGC(st.dpy, st.gc);
     XDestroyWindow(st.dpy, st.win);
     XCloseDisplay(st.dpy);
+    io_host = NULL;
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    struct sigaction sa = {0};
+    sa.sa_handler = on_sig;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+
+    int recovering = 0;
+    int manual_start = 0;
+    int64_t last_restart = 0;
+    pid_t owner = getpid();
+    while (!g_stop) {
+        pid_t child = fork();
+        if (child < 0) { perror("gameplay-host: fork"); return 1; }
+        if (child == 0) {
+            // The supervisor retains the public PID for the gamepad watcher.
+            prctl(PR_SET_NAME, "gpt-host-x11", 0, 0, 0);
+            if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != owner) _exit(1);
+            return run_worker(argc, argv, recovering, manual_start);
+        }
+        g_worker_pid = child;
+        int status = 0;
+        pid_t reaped;
+        do {
+            if (g_stop) kill(child, SIGTERM);
+            reaped = waitpid(child, &status, 0);
+        } while (reaped < 0 && errno == EINTR);
+        g_worker_pid = 0;
+        if (g_stop) return 0;
+        if (reaped < 0 || !WIFEXITED(status)) return 1;
+        int code = WEXITSTATUS(status);
+        if (code != GPT_NESTED_X_LOST) return code;
+
+        int64_t now = monotonic_ms();
+        manual_start = last_restart && now - last_restart < 60000;
+        last_restart = now;
+        recovering = 1;
+        fprintf(stderr, "gameplay-host: %s after nested Xwayland loss\n",
+                manual_start ? "showing manual Steam retry" : "restarting Steam in side panel");
+        // Let gamescope release the nested socket. Do not relaunch a game or
+        // carry a previous parking confirmation into the recovered worker.
+        if (!manual_start) sleep(1);
+    }
     return 0;
 }

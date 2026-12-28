@@ -12,6 +12,18 @@ add_test(NAME gameplay-layout COMMAND test_gameplay_layout)
 add_executable(test_steam_overlay test_steam_overlay.c)
 add_test(NAME steam-overlay COMMAND test_steam_overlay)
 
+find_program(XVFB_RUN xvfb-run)
+find_program(XVFB_SERVER Xvfb)
+find_program(XMESSAGE xmessage)
+find_program(XWININFO xwininfo)
+find_program(XAUTH xauth)
+if(TARGET gameplay-host AND XVFB_RUN AND XVFB_SERVER AND XMESSAGE AND XWININFO AND XAUTH)
+    add_test(NAME xwayland-recovery
+        COMMAND "${XVFB_RUN}" -a -n 90 "${PYTHON3_BIN}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/test_xwayland_recovery.py" "$<TARGET_FILE:gameplay-host>")
+    set_tests_properties(xwayland-recovery PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 45)
+endif()
+
 add_executable(test_steam_acf test_steam_acf.c)
 target_include_directories(test_steam_acf PRIVATE "${PROJECT_SOURCE_DIR}/src/launcher")
 target_compile_options(test_steam_acf PRIVATE -Wall -Wextra -Wpedantic)

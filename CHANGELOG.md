@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased — Xwayland session recovery
+- 嵌套 Xwayland 断开时，只回收 GamePlay 自己的游戏会话，自动恢复 Steam 侧栏，不重开游戏、不沿用驻车确认；短时间内再次断开时提示点 Steam 手动重试。
+- 清理断线会话中残留的 gamescope 子进程，为失去响应的 X11 握手加超时；启动游戏时使用已确认的嵌套显示，不再猜测 `:1`。
+- 增加双 Xvfb 回归，覆盖掉线重启、握手超时、残留子进程、重复掉线降级和主动关闭不重启。
+
 ## Unreleased — desktop controller acceptance
 - 新增独立普通 PC 双手柄验收工具；不配对、不重连、不写入输入设备，不证明真实游戏或车辆。
 - 增加双实例独立输入、断开后清空旧状态、重连后新输入、重复设备事件和替身适配器回归。
