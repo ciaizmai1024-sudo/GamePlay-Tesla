@@ -4,7 +4,7 @@
 
 <h1 align="center">GamePlay-Tesla</h1>
 
-<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.2</strong></p>
+<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.3</strong></p>
 
 <p align="center">
   <a href="#功能特性">功能</a> ·
@@ -79,7 +79,7 @@ sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
 ```text
 GamePlay-Tesla/
 ├── LICENSE / DISCLAIMER.md / NOTICE   # GPL-3.0 许可证、法务与商标免责声明、第三方声明
-├── assets/                            # app.conf 与原创极简几何图标 gameplay.png
+├── assets/                            # app.conf、透明手柄图标 gameplay.png 及 SVG 源稿
 ├── cmake/gameview/                    # 纯数值互操作 Build-ID/偏移参考配置
 ├── src/
 │   ├── diagnostics/                   # Phase 1 只读兼容性诊断工具

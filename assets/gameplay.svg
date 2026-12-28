@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 192 192">
+  <title>GamePlay — Frost Controller</title>
+  <defs>
+    <linearGradient id="shell" x1="38" y1="40" x2="152" y2="151" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8fdff"/>
+      <stop offset=".58" stop-color="#d9edff"/>
+      <stop offset="1" stop-color="#9cc9f1"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="43" x2="0" y2="152" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#759ac1"/>
+      <stop offset="1" stop-color="#27527a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="33" y1="0" x2="159" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#43ddeb"/>
+      <stop offset=".55" stop-color="#66a8ff"/>
+      <stop offset="1" stop-color="#a391ff"/>
+    </linearGradient>
+    <linearGradient id="key" x1="0" y1="61" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#345979"/>
+      <stop offset="1" stop-color="#14283d"/>
+    </linearGradient>
+    <path id="body" d="M56 44h80c19 0 32 12 37 30l12 42c5 18-3 32-17 36-13 4-23-2-31-12l-14-17H69l-14 17c-8 10-18 16-31 12-14-4-22-18-17-36l12-42c5-18 18-30 37-30Z"/>
+  </defs>
+
+  <!-- The controller is the only silhouette; no background tile. -->
+  <use href="#body" fill="#0b2545" opacity=".21" transform="translate(0 4)"/>
+  <path d="M31 49c2-8 9-13 17-13h14c5 0 9 4 9 9v7H30Zm91-4c0-5 4-9 9-9h14c8 0 15 5 17 13l1 3h-41Z" fill="#263d58" stroke="#6f94be" stroke-width="2.5"/>
+  <use href="#body" fill="url(#shell)" stroke="url(#edge)" stroke-width="3.6"/>
+  <path d="M22 77c4-15 16-29 35-29h78c19 0 31 14 35 29" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M18 118c-3 12 1 21 10 25m146-25c3 12-1 21-10 25" fill="none" stroke="url(#accent)" stroke-width="4.2" stroke-linecap="round"/>
+
+  <path d="M52 62h7a3.5 3.5 0 0 1 3.5 3.5V74H71a3.5 3.5 0 0 1 3.5 3.5v7A3.5 3.5 0 0 1 71 88h-8.5v8.5A3.5 3.5 0 0 1 59 100h-7a3.5 3.5 0 0 1-3.5-3.5V88H40a3.5 3.5 0 0 1-3.5-3.5v-7A3.5 3.5 0 0 1 40 74h8.5v-8.5A3.5 3.5 0 0 1 52 62Z" fill="url(#key)"/>
+  <g stroke="#244a68" stroke-opacity=".35" stroke-width="1.2">
+    <circle cx="139" cy="65" r="6.2" fill="#46c8e8"/>
+    <circle cx="154" cy="80" r="6.2" fill="#a493ff"/>
+    <circle cx="139" cy="95" r="6.2" fill="#5ad8bd"/>
+    <circle cx="124" cy="80" r="6.2" fill="#ffc977"/>
+  </g>
+  <rect x="87" y="71" width="18" height="7" rx="3.5" fill="#325575"/>
+  <rect x="91" y="73" width="10" height="2.5" rx="1.25" fill="url(#accent)"/>
+  <g fill="#779dc4" fill-opacity=".65">
+    <circle cx="75" cy="111" r="13"/>
+    <circle cx="117" cy="111" r="13"/>
+  </g>
+  <g fill="url(#key)" stroke="#48749c" stroke-width="1.3">
+    <circle cx="75" cy="110" r="9.8"/>
+    <circle cx="117" cy="110" r="9.8"/>
+  </g>
+</svg>
