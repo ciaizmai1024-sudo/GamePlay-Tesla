@@ -186,6 +186,8 @@ EOR
 rm -f "$BASE/steam/steamapps/common/Steamworks Shared/runasadmin.vdf" 2>/dev/null || true
 
 if [ "\${PIPEWIRE_NODE:-}" = games ]; then
+  # Without the QtCar view, playing into the cabin would be audio-only.
+  if [ -x /usr/tesla/UI/bin/QtCar ]; then export GPT_AUDIO_REQUIRE_VIEW=1; fi
   # exec below keeps this PID for the lifetime of the Steam client.
   /bin/sh "$BASE/bin/gameplay-audio.sh" "\$\$" </dev/null &
 fi
@@ -193,16 +195,30 @@ exec "$BASE/wine-11.0/bin/wine" "$BASE/steam/steam.exe" $STEAM_ARGS
 EOI
 chmod 755 "$INNER"
 
+# Use -T with a regular file so a disabled HUD never blocks the stats writer.
+set -- $GS_FLAGS
+STATS="$LOG_DIR/gamescope.stats"
+if STATS_NEW=$(mktemp "$LOG_DIR/.gamescope-stats.XXXXXX"); then
+  if chmod 644 "$STATS_NEW" &&
+     { [ "$(id -u)" -ne 0 ] || chown tesla:tesla "$STATS_NEW"; } &&
+     mv -f "$STATS_NEW" "$STATS"; then
+    set -- "$@" -T "$STATS"
+  else
+    rm -f "$STATS_NEW"
+    echo 'Gamescope FPS statistics unavailable' >&2
+  fi
+fi
+
 if [ "$(id -u)" -eq 0 ]; then
   exec /mnt/steam/runtime/bin/run_as_tesla env \
     DISPLAY=:0.0 HOME="$BASE/home" USER=tesla LOGNAME=tesla \
     XDG_RUNTIME_DIR="$XDG_DIR" XDG_CACHE_HOME="$BASE/cache" \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-    /usr/bin/gamescope $GS_FLAGS -- "$INNER"
+    /usr/bin/gamescope "$@" -- "$INNER"
 else
   exec env \
     DISPLAY=:0.0 HOME="$BASE/home" USER=tesla LOGNAME=tesla \
     XDG_RUNTIME_DIR="$XDG_DIR" XDG_CACHE_HOME="$BASE/cache" \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-    /usr/bin/gamescope $GS_FLAGS -- "$INNER"
+    /usr/bin/gamescope "$@" -- "$INNER"
 fi

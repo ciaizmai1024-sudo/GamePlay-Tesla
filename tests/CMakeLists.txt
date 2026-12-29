@@ -12,12 +12,16 @@ add_test(NAME gameplay-layout COMMAND test_gameplay_layout)
 add_executable(test_steam_overlay test_steam_overlay.c)
 add_test(NAME steam-overlay COMMAND test_steam_overlay)
 
+add_executable(test_gameplay_perf test_gameplay_perf.c)
+add_test(NAME gameplay-perf COMMAND test_gameplay_perf)
+
 find_program(XVFB_RUN xvfb-run)
 find_program(XVFB_SERVER Xvfb)
 find_program(XMESSAGE xmessage)
 find_program(XWININFO xwininfo)
+find_program(XPROP xprop)
 find_program(XAUTH xauth)
-if(TARGET gameplay-host AND XVFB_RUN AND XVFB_SERVER AND XMESSAGE AND XWININFO AND XAUTH)
+if(TARGET gameplay-host AND XVFB_RUN AND XVFB_SERVER AND XMESSAGE AND XWININFO AND XPROP AND XAUTH)
     add_test(NAME xwayland-recovery
         COMMAND "${XVFB_RUN}" -a -n 90 "${PYTHON3_BIN}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/test_xwayland_recovery.py" "$<TARGET_FILE:gameplay-host>")
@@ -28,6 +32,9 @@ add_executable(test_steam_acf test_steam_acf.c)
 target_include_directories(test_steam_acf PRIVATE "${PROJECT_SOURCE_DIR}/src/launcher")
 target_compile_options(test_steam_acf PRIVATE -Wall -Wextra -Wpedantic)
 add_test(NAME steam-acf COMMAND test_steam_acf)
+
+add_test(NAME gameplay-sleep-watch
+    COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/test_sleep_watch.sh" "${PROJECT_SOURCE_DIR}/scripts/gameplay-sleep-watch.sh")
 
 add_test(NAME gameplay-gamepad
     COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/test_gameplay_gamepad.sh" "${PROJECT_SOURCE_DIR}/scripts/gameplay-gamepad.sh")

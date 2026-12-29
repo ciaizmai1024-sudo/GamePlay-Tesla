@@ -9,6 +9,7 @@
 #include <time.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/extensions/shape.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -29,6 +30,7 @@
 #include "../gameview/gameplay_protocol.h"
 #include "steam_acf.h"
 #include "steam_overlay.h"
+#include "gameplay_perf.h"
 
 static volatile sig_atomic_t g_stop = 0;
 static volatile sig_atomic_t g_worker_pid = 0;
@@ -63,6 +65,14 @@ typedef struct {
     Window focused_steam_win;
     Window game_window;
     int wide_game;
+    gpt_quality_t quality;
+    int quality_dirty;
+    int debug;
+    int debug_supported;
+    Window perf_window;
+    int perf_mapped;
+    int64_t perf_next_ms;
+    gpt_perf_sources_t perf_sources;
     int side_canvas;
     int64_t refresh_canvas_ms;
     int restore_canvas;
@@ -81,6 +91,8 @@ typedef struct {
     Atom state_atom;
     int last_mode_prop;
     int qtcar_managed;
+    int64_t full_request_deadline;
+    int64_t park_notice_until;
     pid_t session_pid;
     int64_t display_ready_deadline;
     Display *dpy;
@@ -192,6 +204,7 @@ static void stop_session(host_state_t *st) {
     st->restore_canvas = 0;
     st->game_window = None;
     st->wide_game = 0;
+    st->quality_dirty = 0;
     st->nested_w = st->nested_h = 0;
     st->focused_steam_win = None;
     st->focused_steam_w = 0;
@@ -290,6 +303,7 @@ static void sync_gamescope_visibility(host_state_t *st) {
                           (unsigned int)st->width, (unsigned int)ch);
         XMapRaised(st->dpy, st->gs_win);
         notify_gs_configure(st, y, st->width, ch);
+        if (st->perf_mapped) XRaiseWindow(st->dpy, st->perf_window);
     } else {
         XUnmapWindow(st->dpy, st->gs_win);
     }
@@ -548,27 +562,36 @@ static void maybe_focus_steam_main(host_state_t *st) {
     if (game_win != st->game_window) memset(&st->overlay, 0, sizeof(st->overlay));
     st->game_window = game_win;
     int wide = st->fullscreen && (game_win != None || steam_win != None);
-    if (wide != st->wide_game) {
+    if (wide != st->wide_game || (wide && st->quality_dirty)) {
+        int geometry_changed = wide != st->wide_game;
         st->wide_game = wide;
-        sync_gamescope_visibility(st);
-        // Gamescope server 0: match the actual QtCar viewport at 60% resolution.
-        // Restore the Steam desktop on exit, without restarting Wine.
-        unsigned long mode[] = {0, wide ? 1152 : GPT_SIDE_WIDTH,
-                                wide ? st->height * 3 / 5 : GPT_SIDE_HEIGHT - GPT_TOOLBAR_HEIGHT, 0};
+        st->quality_dirty = 0;
+        if (geometry_changed) sync_gamescope_visibility(st);
+        int rw = GPT_SIDE_WIDTH, rh = GPT_SIDE_HEIGHT - GPT_TOOLBAR_HEIGHT;
+        if (wide) gpt_render_mode(st->quality, st->width, st->height, &rw, &rh);
+        // Filter 3 = FSR 1.0. Keep side-panel text at native size and preserve
+        // the fullscreen viewport aspect across both QtCar plugin versions.
+        unsigned long filter = wide ? 3 : 0, sharpness = 8;
+        Atom sharp = XInternAtom(d, "GAMESCOPE_FSR_SHARPNESS", False);
+        Atom scaling = XInternAtom(d, "GAMESCOPE_SCALING_FILTER", False);
+        XChangeProperty(d, root, scaling, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&filter, 1);
+        XChangeProperty(d, root, sharp, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&sharpness, 1);
+        // The last field disables clamping against the temporary 1px-smaller
+        // output during rebind. The fixed presets themselves bound resolution.
+        unsigned long mode[] = {0, (unsigned long)rw, (unsigned long)rh, 1};
         Atom ctl = XInternAtom(d, "GAMESCOPE_XWAYLAND_MODE_CONTROL", False);
-        XChangeProperty(d, root, ctl, XA_CARDINAL, 32, PropModeReplace,
-                        (unsigned char *)mode, 4);
+        XChangeProperty(d, root, ctl, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)mode, 4);
         XFlush(d);
-        fprintf(stderr, "gameplay-host: requested gamescope %lux%lu wide=%d\n",
-                mode[1], mode[2], wide);
+        fprintf(stderr, "gameplay-host: requested gamescope %dx%d wide=%d fsr=%d\n", rw, rh, wide, wide);
         return;
     }
     Window target = game_win ? game_win : steam_win;
     int tw = game_win ? game_w : steam_w;
     int th = game_win ? game_h : steam_h;
     if (target && (target != st->focused_steam_win ||
-                   gs_rw != st->focused_steam_w || gs_rh != st->focused_steam_h ||
-                   tw != gs_rw || th != gs_rh)) {
+                   gs_rw != st->focused_steam_w || gs_rh != st->focused_steam_h)) {
+        // Apply only on a new target or RandR size. Some games restore their
+        // own window size; fighting each ConfigureNotify flickers indefinitely.
         XMoveResizeWindow(d, target, 0, 0, (unsigned int)gs_rw, (unsigned int)gs_rh);
         XMapRaised(d, target);
         XSetInputFocus(d, target, RevertToParent, CurrentTime);
@@ -628,6 +651,15 @@ static void emit_gs_wheel(host_state_t *st, unsigned int btn, int gx, int gy) {
     XFlush(st->gs_dpy);
 }
 
+static int is_itt_window(Display *d, Window win) {
+    XClassHint hint = {0};
+    if (!d || !win || !XGetClassHint(d, win, &hint)) return 0;
+    int match = hint.res_class && !strcasecmp(hint.res_class, "ItTakesTwo.exe");
+    if (hint.res_name) XFree(hint.res_name);
+    if (hint.res_class) XFree(hint.res_class);
+    return match;
+}
+
 static int it_takes_two_focused(host_state_t *st) {
     if (!st->game_window || !st->fn_xtst_key) return 0;
     // Pass overlay taps to the existing mouse path, never synthesize Enter
@@ -640,13 +672,7 @@ static int it_takes_two_focused(host_state_t *st) {
     Window focus = None;
     int revert;
     XGetInputFocus(st->gs_dpy, &focus, &revert);
-    if (focus != st->game_window) return 0;
-    XClassHint hint = {0};
-    if (!XGetClassHint(st->gs_dpy, focus, &hint)) return 0;
-    int match = hint.res_class && !strcasecmp(hint.res_class, "ItTakesTwo.exe");
-    if (hint.res_name) XFree(hint.res_name);
-    if (hint.res_class) XFree(hint.res_class);
-    return match;
+    return focus == st->game_window && is_itt_window(st->gs_dpy, focus);
 }
 
 // Only the focused It Takes Two window uses keyboard gestures. Commit on
@@ -890,7 +916,16 @@ static int run_storage_cmd(host_state_t *st, const char *action, uint64_t appid)
     pid_t pid = fork();
     if (pid == 0) {
         setenv("GPT_STEAM_LIBRARY", lib_root, 1);
-        if (steam_display) setenv("GPT_STEAM_DISPLAY", steam_display, 1);
+        if (steam_display) {
+            setenv("GPT_STEAM_DISPLAY", steam_display, 1);
+            if (appid == 1426210 && st->fullscreen) {
+                int w, h;
+                char resolution[32];
+                gpt_render_mode(st->quality, st->width, st->height, &w, &h);
+                snprintf(resolution, sizeof(resolution), "%dx%d", w, h);
+                setenv("GPT_ITT_RENDER_SIZE", resolution, 1);
+            } else unsetenv("GPT_ITT_RENDER_SIZE");
+        }
         if (strcmp(action, "delete") == 0) {
             execl(st->storage_script, st->storage_script, "delete", idbuf, "--yes", (char *)NULL);
         } else {
@@ -930,14 +965,105 @@ static void draw_text(host_state_t *st, int x, int y, const char *s, unsigned lo
     XDrawString(st->dpy, st->win, st->gc, x, y, s, (int)strlen(s));
 }
 
+static const char *quality_name(gpt_quality_t level) {
+    static const char *names[] = {"smooth", "balanced", "sharp"};
+    return names[level];
+}
+
+static void perf_text(Display *dpy, Drawable dest, GC gc, int y, unsigned long color, const char *s) {
+    XSetForeground(dpy, gc, color);
+    XDrawString(dpy, dest, gc, 11, y, s, (int)strlen(s));
+}
+
+static void metric(char *out, size_t len, int n, const char *unit) {
+    if (n < 0) snprintf(out, len, "--");
+    else snprintf(out, len, "%d%s", n, unit);
+}
+
+static int fsr_active(host_state_t *st) {
+    if (!st->wide_game || !st->gs_dpy) return 0;
+    Display *d = st->gs_dpy;
+    Atom prop = XInternAtom(d, "GAMESCOPE_FSR_FEEDBACK", True), type = None;
+    int format = 0, active = 0;
+    unsigned long n = 0, rem = 0;
+    unsigned char *data = NULL;
+    if (prop && XGetWindowProperty(d, DefaultRootWindow(d), prop, 0, 1, False, XA_CARDINAL,
+                                    &type, &format, &n, &rem, &data) == Success &&
+        data && type == XA_CARDINAL && format == 32 && n == 1)
+        active = *(const unsigned long *)data != 0;
+    if (data) XFree(data);
+    return active;
+}
+
+static void update_perf_hud(host_state_t *st) {
+    const int w = 350, h = 130;
+    if (!st->debug || !st->debug_supported || !st->game_window || !st->gs_win || st->tab_library) {
+        if (st->perf_mapped) {
+            XUnmapWindow(st->dpy, st->perf_window);
+            st->perf_mapped = 0;
+            st->perf_next_ms = 0;
+            st->perf_sources.prev_cpu = (gpt_cpu_sample_t){0};
+        }
+        return;
+    }
+    int64_t now = monotonic_ms();
+    if (now < st->perf_next_ms) return;
+    st->perf_next_ms = now + 1000;
+    if (!st->perf_window) {
+        st->perf_window = XCreateSimpleWindow(st->dpy, st->win, 0, 0, w, h, 1, 0x364C64, 0x0B1522);
+        XStoreName(st->dpy, st->perf_window, "GamePlay performance HUD");
+        // Empty input shape: allow touch/mouse to go through to the game.
+        XShapeCombineRectangles(st->dpy, st->perf_window, ShapeInput, 0, 0, NULL, 0, ShapeSet, Unsorted);
+        gpt_perf_probe(&st->perf_sources);
+    }
+    XMoveWindow(st->dpy, st->perf_window, st->width - w - 14, content_top(st) + 12);
+    if (!st->perf_mapped) {
+        XMapRaised(st->dpy, st->perf_window);
+        st->perf_mapped = 1;
+    }
+    XClearWindow(st->dpy, st->perf_window);
+    const char *base = getenv("GPT_RUNTIME_BASE");
+    if (!base || !*base) base = "/mnt/steam/steam_verify";
+    char path[512];
+    if (snprintf(path, sizeof(path), "%s/logs/session/gamescope.stats", base) >= (int)sizeof(path)) path[0] = '\0';
+    gpt_perf_t p;
+    gpt_perf_read(&st->perf_sources, path, &p);
+    char line[96], other[38], a[16], b[16];
+    if (p.fps >= 0) snprintf(a, sizeof(a), "%.1f", p.fps); else snprintf(a, sizeof(a), "--");
+    snprintf(line, sizeof(line), "Display FPS %s   %dx%d%s", a, st->nested_w, st->nested_h,
+             fsr_active(st) ? " FSR" : "");
+    perf_text(st->dpy, st->perf_window, st->gc, 22, 0x7DD3FC, line);
+    metric(a, sizeof(a), p.cpu_pct, "%"); metric(b, sizeof(b), p.gpu_pct, "%");
+    snprintf(line, sizeof(line), "CPU %s   GPU %s", a, b);
+    perf_text(st->dpy, st->perf_window, st->gc, 44, 0xF1F5F9, line);
+    if (p.ram_total_kib > 0) snprintf(line, sizeof(line), "RAM %.1f / %.1f GiB",
+                                     p.ram_used_kib / 1048576.0, p.ram_total_kib / 1048576.0);
+    else snprintf(line, sizeof(line), "RAM --");
+    perf_text(st->dpy, st->perf_window, st->gc, 66, 0xF1F5F9, line);
+    if (p.vram_used >= 0 && p.vram_total > 0) snprintf(line, sizeof(line), "VRAM %.0f/%.0f MiB",
+                                                       p.vram_used / 1048576.0, p.vram_total / 1048576.0);
+    else snprintf(line, sizeof(line), "VRAM --");
+    if (p.gtt_used >= 0) {
+        snprintf(other, sizeof(other), "   GTT %.2f GiB", p.gtt_used / 1073741824.0);
+        strncat(line, other, sizeof(line) - strlen(line) - 1);
+    }
+    perf_text(st->dpy, st->perf_window, st->gc, 88, 0xF1F5F9, line);
+    metric(a, sizeof(a), p.cpu_temp, "C"); metric(b, sizeof(b), p.gpu_temp, "C");
+    snprintf(line, sizeof(line), "Temp CPU %s   GPU %s", a, b);
+    perf_text(st->dpy, st->perf_window, st->gc, 110, 0xC8DBEE, line);
+    XFlush(st->dpy);
+}
+
 static void render(host_state_t *st) {
     // Background
     draw_rect(st, 0, 0, st->width, st->height, 0x0F172A, 0);
     // Top 48px toolbar
     draw_rect(st, 0, 0, st->width, GPT_TOOLBAR_HEIGHT, 0x1E293B, 0x334155);
 
-    const char *mode_lbl = st->fullscreen ? "Side Panel" : "Fullscreen";
-    draw_rect(st, 10, 6, 140, 36, st->fullscreen ? 0x0284C7 : 0x334155, 0x475569);
+    const char *mode_lbl = st->fullscreen ? "Side Panel" : st->full_request_deadline ? "Waiting..." :
+                           st->park_notice_until ? "P required" : "Fullscreen";
+    draw_rect(st, 10, 6, 140, 36, st->fullscreen ? 0x0284C7 :
+              st->park_notice_until ? 0x78350F : 0x334155, 0x475569);
     draw_text(st, 34, 29, mode_lbl, 0xF8FAFC);
 
     draw_rect(st, 160, 6, 100, 36, !st->tab_library ? 0x0284C7 : 0x334155, 0x475569);
@@ -957,9 +1083,17 @@ static void render(host_state_t *st) {
     }
     draw_text(st, 400, 29, space_lbl, 0x94A3B8);
 
-    if (st->game_window && !st->tab_library && st->width >= 920) {
+    if (!st->tab_library && st->width >= 1180) {
+        static const char *labels[] = {"Full: Smooth", "Full: Balance", "Full: Sharp"};
+        draw_rect(st, 685, 6, 132, 36, 0x334155, 0x475569);
+        draw_text(st, 694, 29, labels[st->quality], 0xF8FAFC);
+        draw_rect(st, 827, 6, 98, 36, st->debug ? 0x0284C7 : 0x334155, 0x475569);
+        draw_text(st, 855, 29, "HUD", 0xF8FAFC);
+    }
+
+    if (st->gs_dpy && !st->tab_library && st->width >= 920) {
         draw_rect(st, st->width - 232, 6, 116, 36, 0x0369A1, 0x38BDF8);
-        draw_text(st, st->width - 210, 29, "Overlay", 0xFFFFFF);
+        draw_text(st, st->width - 218, 29, st->game_window ? "Overlay" : "Close Chat", 0xFFFFFF);
     }
 
     // Right-aligned Close button
@@ -1010,6 +1144,8 @@ static void commit_window_geometry(host_state_t *st, int w, int h, int is_full, 
     st->touch_scrolling = 0;
     st->touch_btn_pressed = 0;
     st->fullscreen = is_full ? 1 : 0;
+    if (st->width != w || st->height != h) st->quality_dirty = 1;
+    st->perf_next_ms = 0;
     st->width = w;
     st->height = h;
     int ch = st->height - content_top(st);
@@ -1029,13 +1165,11 @@ static void commit_window_geometry(host_state_t *st, int w, int h, int is_full, 
     XResizeWindow(st->dpy, st->win, (unsigned int)st->width, (unsigned int)st->height);
     XClearArea(st->dpy, st->win, 0, 0, (unsigned int)st->width, (unsigned int)st->height, True);
     if (!st->tab_library) {
-        if (st->session_pid <= 0 || st->session_closed) start_session(st);
-        else {
-            sync_gamescope_visibility(st);
-            st->focused_steam_win = None;
-        }
-        snprintf(st->status_msg, sizeof(st->status_msg),
-                 st->fullscreen ? "Fullscreen Steam" : "Side Panel Steam (1180x1020)");
+        sync_gamescope_visibility(st);
+        st->focused_steam_win = None;
+        if (st->session_pid > 0 && !st->session_closed)
+            snprintf(st->status_msg, sizeof(st->status_msg),
+                     st->fullscreen ? "Fullscreen Steam" : "Side Panel Steam (1180x1020)");
     } else {
         sync_gamescope_visibility(st);
         snprintf(st->status_msg, sizeof(st->status_msg),
@@ -1047,54 +1181,82 @@ static void commit_window_geometry(host_state_t *st, int w, int h, int is_full, 
     fflush(stderr);
 }
 
+static void show_park_notice(host_state_t *st) {
+    st->park_notice_until = monotonic_ms() + 4000;
+    snprintf(st->status_msg, sizeof(st->status_msg), "Fullscreen unavailable: confirm P gear and open GamePlay");
+    render(st);
+}
+
 static void sync_from_qtcar_state(host_state_t *st) {
+    int64_t now = monotonic_ms();
+    if (st->park_notice_until && now >= st->park_notice_until) {
+        st->park_notice_until = 0;
+        render(st);
+    }
+    if (st->full_request_deadline) {
+        int valid = 0;
+        int request = read_mode_prop(st, &valid);
+        if (!valid || !request || now >= st->full_request_deadline) {
+            st->full_request_deadline = 0;
+            write_mode_prop(st, 0);
+            show_park_notice(st);
+        }
+    }
     int sw = 0, sh = 0, smode = 0;
     if (!read_state_prop(st, &sw, &sh, &smode)) return;
     st->qtcar_managed = 1;
+    // Ignore a fullscreen geometry left by an earlier UI/host until the
+    // current view answers a request we sent from an acknowledged side view.
+    if (smode && !st->fullscreen && !st->full_request_deadline) return;
+    if (smode) st->full_request_deadline = 0;
     if (sw != st->width || sh != st->height || smode != st->fullscreen) {
+        st->park_notice_until = 0;
         commit_window_geometry(st, sw, sh, smode, 1);
     }
 }
 
-static void apply_mode_internal(host_state_t *st, int want_full, int publish_prop) {
-    if (want_full && !st->park_confirmed) {
-        snprintf(st->status_msg, sizeof(st->status_msg), "Fullscreen blocked: vehicle not confirmed parked (P gear)");
-        render(st);
-        return;
-    }
+enum { MODE_DENIED, MODE_APPLIED, MODE_PENDING };
+static int apply_mode_internal(host_state_t *st, int want_full, int publish_prop) {
     int target_full = want_full ? 1 : 0;
+    int sw = 0, sh = 0, smode = 0;
+    int have_state = read_state_prop(st, &sw, &sh, &smode);
+    if (have_state) st->qtcar_managed = 1;
+    if (st->qtcar_managed) {
+        if (!publish_prop) return MODE_DENIED;
+        if (target_full && !st->fullscreen) {
+            if (!have_state || smode) { show_park_notice(st); return MODE_DENIED; }
+            // Only QtCar knows the current gear, app and safety overlay state.
+            // A request here is not permission to resize the game's X window.
+            st->full_request_deadline = monotonic_ms() + 2000;
+        } else if (!target_full) {
+            st->full_request_deadline = 0;
+        }
+        st->park_notice_until = 0;
+        write_mode_prop(st, target_full);
+        snprintf(st->status_msg, sizeof(st->status_msg), "%s",
+                 target_full ? "Waiting for QtCar confirmation..." : "Restoring Side Panel...");
+        render(st);
+        return target_full == st->fullscreen ? MODE_APPLIED : MODE_PENDING;
+    }
+    // Standalone X11 mode has no live vehicle data: retain its explicit gate.
+    if (target_full && !st->park_confirmed) { show_park_notice(st); return MODE_DENIED; }
     if (publish_prop) write_mode_prop(st, target_full);
     else st->last_mode_prop = target_full;
-
-    int sw = 0, sh = 0, smode = 0;
-    if (read_state_prop(st, &sw, &sh, &smode)) {
-        st->qtcar_managed = 1;
-    }
-    if (st->qtcar_managed && publish_prop) {
-        // Wait for QtCar NativeController to finish changeParent + setFrame first,
-        // then commit XResizeWindow upon _GAMEPLAY_STATE_V1 notification (avoids white layer).
-        snprintf(st->status_msg, sizeof(st->status_msg),
-                 target_full ? "Requesting QtCar Fullscreen..." : "Restoring Side Panel (1180x1020)...");
-        render(st);
-        return;
-    }
+    st->park_notice_until = 0;
     int w = target_full ? GPT_FULL_WIDTH : GPT_SIDE_WIDTH;
     int h = target_full ? GPT_FULL_PANEL_HEIGHT : GPT_SIDE_HEIGHT;
     commit_window_geometry(st, w, h, target_full, 0);
+    return MODE_APPLIED;
 }
 
-static void apply_mode(host_state_t *st, int want_full) {
-    apply_mode_internal(st, want_full, 1);
+static int apply_mode(host_state_t *st, int want_full) {
+    return apply_mode_internal(st, want_full, 1);
 }
 
-// Ask Wine to close the game normally. Never kill the compositor, Steam or
-// wineserver here: Steam needs to observe game exit and sync cloud saves.
-static void request_game_close(host_state_t *st) {
-    Display *d = st->gs_dpy;
-    Window w = st->game_window;
-    if (!d || !w || w != st->focused_steam_win) return;
+static int request_window_close(Display *d, Window w) {
+    if (!d || !w) return 0;
     XWindowAttributes a;
-    if (!XGetWindowAttributes(d, w, &a) || a.map_state != IsViewable) return;
+    if (!XGetWindowAttributes(d, w, &a) || a.map_state != IsViewable) return 0;
     XEvent ev = {0};
     ev.xclient.type = ClientMessage;
     ev.xclient.display = d;
@@ -1103,9 +1265,32 @@ static void request_game_close(host_state_t *st) {
     ev.xclient.format = 32;
     ev.xclient.data.l[0] = (long)XInternAtom(d, "WM_DELETE_WINDOW", False);
     ev.xclient.data.l[1] = CurrentTime;
-    XSendEvent(d, w, False, NoEventMask, &ev);
+    int sent = XSendEvent(d, w, False, NoEventMask, &ev);
     XFlush(d);
-    fprintf(stderr, "gameplay-host: requested game close win=0x%lx; keeping Steam alive\n", w);
+    return sent;
+}
+
+// Steam stays running so it can observe normal game exit and sync saves.
+static int request_game_close(host_state_t *st) {
+    if (!st->game_window || st->game_window != st->focused_steam_win ||
+        !request_window_close(st->gs_dpy, st->game_window)) return 0;
+    fprintf(stderr, "gameplay-host: requested game close win=0x%lx; keeping Steam alive\n", st->game_window);
+    return 1;
+}
+
+static int request_chat_close(host_state_t *st) {
+    if (!st->gs_dpy || st->game_window) return 0;
+    Window w = None;
+    int revert;
+    XGetInputFocus(st->gs_dpy, &w, &revert);
+    if (w == None || w == PointerRoot) return 0;
+    int cef = 0, dbg = 0;
+    if (!is_steam_or_helper_class(st->gs_dpy, w, &cef, &dbg) || !cef || dbg) return 0;
+    char title[256];
+    get_utf8_name(st->gs_dpy, w, title, sizeof(title));
+    if (!strcasestr(title, "chat") && !strcasestr(title, "friend") &&
+        !strstr(title, "聊天") && !strstr(title, "好友")) return 0;
+    return request_window_close(st->gs_dpy, w);
 }
 
 // This shortcut must work even if overlay detection fails, and must never
@@ -1156,9 +1341,24 @@ static void handle_click(host_state_t *st, int x, int y) {
             render(st);
             return;
         }
-        if (st->game_window && !st->tab_library && st->width >= 920 &&
+        if (!st->tab_library && st->width >= 1180) {
+            if (x >= 685 && x < 817) {
+                st->quality = (st->quality + 1) % 3;
+                st->quality_dirty = 1;
+                render(st);
+                return;
+            }
+            if (x >= 827 && x < 925 && st->debug_supported) {
+                st->debug = !st->debug;
+                st->perf_next_ms = 0;
+                render(st);
+                return;
+            }
+        }
+        if (st->gs_dpy && !st->tab_library && st->width >= 920 &&
             x >= st->width - 232 && x < st->width - 116) {
-            toggle_steam_overlay(st);
+            if (st->game_window) toggle_steam_overlay(st);
+            else request_chat_close(st);
             return;
         }
         if (x >= st->width - 106 && x <= st->width - 10) {
@@ -1232,15 +1432,32 @@ static void handle_ipc(host_state_t *st, int cfd) {
         snprintf(resp, sizeof(resp), "mode=%s tab=%s park=%d games=%d\n",
                  st->fullscreen ? "full" : "side", st->tab_library ? "library" : "steam",
                  st->park_confirmed, st->game_count);
-    } else if (strcmp(cmd, "mode side") == 0) {
-        apply_mode(st, 0);
-        snprintf(resp, sizeof(resp), "OK mode=side\n");
-    } else if (strcmp(cmd, "mode full") == 0) {
-        apply_mode(st, 1);
-        snprintf(resp, sizeof(resp), "%s\n", st->park_confirmed ? "OK mode=full" : "DENIED not_parked");
-    } else if (strcmp(cmd, "mode toggle") == 0) {
-        apply_mode(st, !st->fullscreen);
-        snprintf(resp, sizeof(resp), "OK mode=%s\n", st->fullscreen ? "full" : "side");
+    } else if (strcmp(cmd, "debug on") == 0 || strcmp(cmd, "debug off") == 0) {
+        if (!st->debug_supported) {
+            snprintf(resp, sizeof(resp), "ERR hud_unavailable\n");
+        } else {
+            st->debug = !strcmp(cmd, "debug on");
+            st->perf_next_ms = 0;
+            render(st);
+            snprintf(resp, sizeof(resp), "OK debug=%d\n", st->debug);
+        }
+    } else if (strncmp(cmd, "quality ", 8) == 0) {
+        int level;
+        for (level = GPT_QUALITY_SMOOTH; level <= GPT_QUALITY_SHARP; ++level)
+            if (!strcmp(cmd + 8, quality_name((gpt_quality_t)level))) break;
+        if (level > GPT_QUALITY_SHARP) snprintf(resp, sizeof(resp), "ERR invalid_quality\n");
+        else {
+            if (st->quality != (gpt_quality_t)level) st->quality_dirty = 1;
+            st->quality = (gpt_quality_t)level;
+            render(st);
+            snprintf(resp, sizeof(resp), "OK quality=%s\n", quality_name(st->quality));
+        }
+    } else if (strcmp(cmd, "mode side") == 0 || strcmp(cmd, "mode full") == 0 || strcmp(cmd, "mode toggle") == 0) {
+        int want_full = !strcmp(cmd, "mode full") || (!strcmp(cmd, "mode toggle") && !st->fullscreen);
+        int result = apply_mode(st, want_full);
+        if (result == MODE_PENDING) snprintf(resp, sizeof(resp), "OK pending=%s\n", want_full ? "full" : "side");
+        else if (result == MODE_DENIED) snprintf(resp, sizeof(resp), "DENIED not_parked\n");
+        else snprintf(resp, sizeof(resp), "OK mode=%s\n", st->fullscreen ? "full" : "side");
     } else if (strcmp(cmd, "tab steam") == 0) {
         st->tab_library = 0;
         if (st->session_closed || st->session_pid <= 0) start_session(st);
@@ -1258,12 +1475,24 @@ static void handle_ipc(host_state_t *st, int cfd) {
         snprintf(resp, sizeof(resp), "OK park=1\n");
     } else if (strcmp(cmd, "park 0") == 0) {
         st->park_confirmed = 0;
-        if (st->fullscreen) apply_mode(st, 0);
+        if (st->fullscreen || st->full_request_deadline) apply_mode(st, 0);
         else {
             snprintf(st->status_msg, sizeof(st->status_msg), "Park cleared: Side Panel only");
             render(st);
         }
         snprintf(resp, sizeof(resp), "OK park=0\n");
+    } else if (strncmp(cmd, "sleep prepare ", 14) == 0) {
+        // A watcher from a previous worker must not close a new session.
+        char expected[32];
+        snprintf(expected, sizeof(expected), "%ld", (long)getpid());
+        if (strcmp(cmd + 14, expected) || !is_itt_window(st->gs_dpy, st->game_window)) {
+            snprintf(resp, sizeof(resp), "ERR wrong_session_or_game\n");
+        } else if (request_game_close(st)) {
+            if (st->fullscreen || st->full_request_deadline) apply_mode(st, 0);
+            snprintf(resp, sizeof(resp), "OK game_close_requested\n");
+        } else snprintf(resp, sizeof(resp), "ERR game_window_not_ready\n");
+    } else if (strcmp(cmd, "chat dismiss") == 0) {
+        snprintf(resp, sizeof(resp), "%s\n", request_chat_close(st) ? "OK chat_close_requested" : "ERR chat_not_focused");
     } else if (strcmp(cmd, "close") == 0) {
         g_stop = 1;
         snprintf(resp, sizeof(resp), "OK closing\n");
@@ -1301,14 +1530,32 @@ static int setup_socket(const char *path) {
     return fd;
 }
 
+static pid_t start_sleep_watch(const host_state_t *st) {
+    if (st->listen_fd < 0 || access("/usr/local/bin/lv", X_OK)) return -1;
+    const char *base = getenv("GPT_RUNTIME_BASE");
+    if (!base || !*base) base = "/mnt/steam/steam_verify";
+    char watch[512], worker[32];
+    snprintf(worker, sizeof(worker), "%ld", (long)getpid());
+    int n = snprintf(watch, sizeof(watch), "%s/bin/gameplay-sleep-watch.sh", base);
+    if (n < 0 || (size_t)n >= sizeof(watch) || access(watch, R_OK)) return -1;
+    pid_t child = fork();
+    if (!child) {
+        execl("/bin/sh", "sh", watch, worker, st->sock_path, (char *)NULL);
+        _exit(127);
+    }
+    return child;
+}
+
 static int run_worker(int argc, char **argv, int recovering, int manual_start) {
     host_state_t st;
     memset(&st, 0, sizeof(st));
     st.width = GPT_SIDE_WIDTH;
     st.height = GPT_SIDE_HEIGHT;
+    st.quality = GPT_QUALITY_BALANCED;
     st.pending_delete_idx = -1;
     st.session_pid = -1;
     st.listen_fd = -1;
+    int start_idle = 0;
     snprintf(st.steamapps_dir, sizeof(st.steamapps_dir), "/mnt/gameplay-games/steamapps");
     snprintf(st.storage_script, sizeof(st.storage_script), "/mnt/steam/steam_verify/bin/gameplay-storage.sh");
     snprintf(st.session_script, sizeof(st.session_script), "/mnt/steam/steam_verify/bin/gameplay-session.sh");
@@ -1317,6 +1564,8 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--park-confirmed") == 0) st.park_confirmed = 1;
+        else if (strcmp(argv[i], "--debug") == 0) st.debug = 1;
+        else if (strcmp(argv[i], "--idle") == 0) start_idle = 1;
         else if (strcmp(argv[i], "--fullscreen") == 0) st.fullscreen = 1;
         else if (strcmp(argv[i], "--exit-on-close") == 0) st.exit_on_close = 1;
         else if (strcmp(argv[i], "--steamapps") == 0 && i + 1 < argc) snprintf(st.steamapps_dir, sizeof(st.steamapps_dir), "%s", argv[++i]);
@@ -1325,7 +1574,7 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
         else if (strcmp(argv[i], "--sock") == 0 && i + 1 < argc) snprintf(st.sock_path, sizeof(st.sock_path), "%s", argv[++i]);
         else if (strcmp(argv[i], "--parent") == 0 && i + 1 < argc) snprintf(st.parent_hex, sizeof(st.parent_hex), "%s", argv[++i]);
         else if (strcmp(argv[i], "--help") == 0) {
-            printf("Usage: %s [--park-confirmed] [--fullscreen] [--parent 0xWIN] [--steamapps DIR] [--storage-script SH] [--session-script SH] [--sock PATH]\n", argv[0]);
+            printf("Usage: %s [--park-confirmed] [--fullscreen] [--parent 0xWIN] [--steamapps DIR] [--storage-script SH] [--session-script SH] [--sock PATH] [--debug] [--idle]\n", argv[0]);
             return 0;
         }
     }
@@ -1344,6 +1593,11 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
         fprintf(stderr, "gameplay-host: cannot open DISPLAY\n");
         return 1;
     }
+    int shape_event, shape_error, shape_major, shape_minor;
+    st.debug_supported = XShapeQueryExtension(st.dpy, &shape_event, &shape_error) &&
+                         XShapeQueryVersion(st.dpy, &shape_major, &shape_minor) &&
+                         (shape_major > 1 || (shape_major == 1 && shape_minor >= 1));
+    if (st.debug && !st.debug_supported) st.debug = 0;
     st.root = DefaultRootWindow(st.dpy);
     st.parent_win = st.parent_hex[0] ? (Window)strtoul(st.parent_hex, NULL, 0) : st.root;
     if (st.fullscreen && !st.park_confirmed) {
@@ -1373,7 +1627,7 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
     // QtCar outlives this host and only publishes when geometry changes. Removing
     // its matching side-panel state makes the first expand race changeParent().
     // Never inherit a previous host's fullscreen state as permission to expand.
-    int initial_w, initial_h, initial_mode;
+    int initial_w = 0, initial_h = 0, initial_mode = 0;
     if (!st.fullscreen && read_state_prop(&st, &initial_w, &initial_h, &initial_mode) &&
         !initial_mode && initial_w == st.width && initial_h == st.height) {
         st.qtcar_managed = 1;
@@ -1386,10 +1640,13 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
     XMapRaised(st.dpy, st.win);
 
     st.listen_fd = setup_socket(st.sock_path);
+    pid_t sleep_watch = -1;
+    long long next_watch = 0;
     refresh_library(&st);
-    if (manual_start) {
+    if (manual_start || (start_idle && !recovering)) {
         st.session_closed = 1;
-        snprintf(st.status_msg, sizeof(st.status_msg), "Steam display stopped again - tap Steam to retry");
+        snprintf(st.status_msg, sizeof(st.status_msg), "%s", manual_start ?
+                 "Steam display stopped again - tap Steam to retry" : "Tap Steam to start a game session");
     } else if (!g_stop) {
         start_session(&st);
     }
@@ -1457,6 +1714,11 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
         Window previous_game = st.game_window;
         maybe_focus_steam_main(&st);
         if (st.game_window != previous_game) render(&st);
+        if (!g_stop && sleep_watch <= 0 && st.game_window && monotonic_ms() >= next_watch) {
+            next_watch = monotonic_ms() + 10000;
+            if (is_itt_window(st.gs_dpy, st.game_window)) sleep_watch = start_sleep_watch(&st);
+        }
+        if (!g_stop) update_perf_hud(&st);
         if (!g_stop && st.display_ready_deadline && monotonic_ms() >= st.display_ready_deadline &&
             (!st.gs_win || (!st.tab_library && st.fn_xtst_motion && !st.gs_dpy))) {
             fprintf(stderr, "gameplay-host: nested display did not become ready\n");
@@ -1467,6 +1729,7 @@ static int run_worker(int argc, char **argv, int recovering, int manual_start) {
         // Reap exited background children without breaking waitpid() in delete/stop paths.
         pid_t reaped;
         while ((reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
+            if (reaped == sleep_watch) sleep_watch = -1;
             if (reaped == st.session_pid) {
                 st.session_pid = -1;
                 g_session_pid = 0;

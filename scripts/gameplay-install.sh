@@ -55,7 +55,7 @@ for f in gameplay-host; do
     chmod 755 "$BIN_DST/$f"
   fi
 done
-for s in gameplay-storage.sh gameplay-session.sh gameplay-audio.sh gameplay-uninstall.sh; do
+for s in gameplay-storage.sh gameplay-session.sh gameplay-audio.sh gameplay-sleep-watch.sh gameplay-uninstall.sh; do
   if [ -f "$SRC_DIR/scripts/$s" ]; then
     cp -f "$SRC_DIR/scripts/$s" "$BIN_DST/$s"
     chmod 755 "$BIN_DST/$s"

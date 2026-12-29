@@ -35,8 +35,8 @@ def test(host, xdisplay):
         fake = root / "fake-session.sh"
         fake.write_text('''#!/bin/sh
 set -eu
-x= outer= steam=
-trap 'for p in "$steam" "$outer" "$x"; do if [ -n "$p" ]; then kill "$p" 2>/dev/null || :; wait "$p" 2>/dev/null || :; fi; done' EXIT
+x= outer= steam= game=
+trap 'for p in "$game" "$steam" "$outer" "$x"; do if [ -n "$p" ]; then kill "$p" 2>/dev/null || :; wait "$p" 2>/dev/null || :; fi; done' EXIT
 trap 'exit 0' TERM INT
 Xvfb "$GPT_TEST_NESTED" -nolisten tcp & x=$!
 hang=0
@@ -53,6 +53,7 @@ if [ "$hang" = 1 ]; then
     kill -STOP "$x"
 else
     DISPLAY="$GPT_TEST_NESTED" xmessage -title Steam "Fake Steam" & steam=$!
+    DISPLAY="$GPT_TEST_NESTED" xmessage -geometry 640x480+0+0 -title "Fake Game" "Fake Game" & game=$!
 fi
 xmessage -name gamescope -title gamescope "Fake compositor" & outer=$!
 # Keep the fake compositor alive after the nested display disappears, so
@@ -82,20 +83,60 @@ while :; do sleep 1; done
 
         with logpath.open("w") as log:
             proc = subprocess.Popen([host, "--session-script", str(fake), "--sock", str(sock),
-                                     "--steamapps", work, "--park-confirmed"],
+                                     "--steamapps", work, "--park-confirmed", "--idle"],
                                     stdout=log, stderr=log, env=env)
             try:
                 def attached(n):
                     return logpath.read_text().count("xtst_ok=1") >= n and session(n)
 
+                wait_for(lambda: "mode=side" in ipc("status"), "idle host did not start")
+                assert "ERR wrong_session_or_game" in ipc("sleep prepare 0")
+                assert not pids.exists(), "idle host started Steam automatically"
+                assert "OK tab=steam" in ipc("tab steam")
                 old, old_helper = wait_for(lambda: attached(1), "did not attach to fake nested display")
                 assert "park=1" in ipc("status")
+                assert "OK quality=sharp" in ipc("quality sharp")
+                assert "ERR invalid_quality" in ipc("quality unknown")
+                assert "OK debug=1" in ipc("debug on")
+                def hud_window():
+                    tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
+                    return next((line.strip().split()[0] for line in tree.splitlines()
+                                 if '"GamePlay performance HUD"' in line), None)
+                hud = wait_for(hud_window, "HUD did not appear after enabling it")
+                def mapped():
+                    status = subprocess.check_output(["xwininfo", "-id", hud], text=True)
+                    return "Map State: IsViewable" in status
+                wait_for(mapped, "HUD not mapped")
+                assert "OK debug=0" in ipc("debug off")
+                wait_for(lambda: not mapped(), "HUD stayed visible")
                 os.kill(old, signal.SIGTERM)
                 new, helper = wait_for(lambda: attached(2), "auto restart did not attach")
                 assert proc.poll() is None and new != old
                 assert no_longer_running(old_helper), "old process group leaked a helper"
                 assert "mode=side tab=steam park=0" in ipc("status")
+                assert "DENIED not_parked" in ipc("mode full")
 
+                def prop(kind, value):
+                    atom = f"_GAMEPLAY_{kind}_V1"
+                    subprocess.run(["xprop", "-root", "-f", atom, "32c", "-set", atom, value],
+                                   check=True, stdout=subprocess.DEVNULL)
+
+                prop("STATE", "1920, 1040, 1")  # stale or unsolicited state
+                assert "mode=side" in ipc("status")
+                assert "DENIED not_parked" in ipc("mode full")
+                prop("STATE", "1180, 1020, 0")
+                assert "OK pending=full" in ipc("mode full")
+                assert "mode=side" in ipc("status")
+                prop("MODE", "0")  # QtCar rejects the first request
+                time.sleep(0.35)
+                assert "mode=side" in ipc("status")
+                assert "OK pending=full" in ipc("mode full")
+                prop("STATE", "1920, 1040, 1")  # QtCar approves the next ordinary tap
+                wait_for(lambda: "mode=full" in ipc("status"), "QtCar acknowledgement was ignored")
+                assert "OK pending=side" in ipc("mode side")
+                prop("STATE", "1180, 1020, 0")
+                wait_for(lambda: "mode=side" in ipc("status"), "QtCar did not restore side geometry")
+                subprocess.run(["xprop", "-root", "-remove", "_GAMEPLAY_STATE_V1"], check=True)
                 os.kill(new, signal.SIGTERM)
                 wait_for(lambda: "showing manual Steam retry" in logpath.read_text(), "no retry limit")
                 wait_for(lambda: "mode=side" in ipc("status"), "fallback did not restore the host")

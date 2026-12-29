@@ -17,6 +17,8 @@ esac
 "$work/overlay"
 "$work/layout"
 for script in scripts/gameplay-storage.sh scripts/gameplay-uninstall.sh; do sh -n "$script"; done
+sh -n scripts/gameplay-sleep-watch.sh
+sh tests/test_sleep_watch.sh "$PWD/scripts/gameplay-sleep-watch.sh"
 sh tests/test_storage_script.sh "$PWD/scripts/gameplay-storage.sh"
 if sh scripts/gameplay-uninstall.sh --purge-disk >"$work/purge.log" 2>&1; then
   echo "FAIL: purge must be refused" >&2; exit 1

@@ -91,7 +91,7 @@ sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
 
 ### 5.3 侧屏 / 全屏 / 关闭
 
-- **侧屏 ↔ 全屏**：点顶部工具栏 `[ Fullscreen ]` 切换至 `1920×1200`（默认 `960×600 → 1920×1200` AMD FSR 1.0 零黑边，`sharp=6`）。**仅在确认驻车 P 档时允许全屏**，非 P 档或被倒车/警示覆盖时自动拒绝或退回侧屏/关闭。
+- **侧屏 ↔ 全屏**：点顶部工具栏 `[ Fullscreen ]`。车机版等待 QtCar 确认驻车及视口，独立 X11 模式仍需 `--park-confirmed`。车机必须确认有效 P 挡；无法确认时保留侧栏。
 - **命令行直接体验已验证的全屏 FSR 会话**：
   ```sh
   # 默认 16:10 零黑边 960x600 -> 1920x1200 (2.00x FSR)
@@ -101,7 +101,14 @@ sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
   # 启用车机官方 PipeWire 游戏音频节点 (/usr/share/alsa-tesla/alsa.game.conf)
   /mnt/steam/steam_verify/play_itt_fullscreen_fsr.sh --park-confirmed --audio-game
   ```
-- **关闭**：点工具栏右上角 `[ Close ]`（或通过 socket 发送 `close`），会优雅终止 `gamescope`、`Steam`、游戏和 `wineserver`，完整保留登录凭证与已下载游戏。
+- **退出或重开游戏**：先退回侧栏，点右上角 `[ Close ]` 正常关闭当前游戏；它不会关闭 Steam。等云存档同步后，从库里点 `[ Play ]` 重开。`[ Hide ]` 只隐藏窗口，不等于退出。
+- **重启整个 GamePlay 会话**：先正常退出游戏并等待云存档同步。切到原厂页面后，在车机终端执行 `printf 'close\n' | socat - UNIX-CONNECT:/tmp/gameplay-tesla.sock`，等待会话退出。驻车后按原启动方式重启宿主；可追加 `--idle` 先打开等待页，再点 Steam。
+
+#### 离车自动退出（《双人成行》）
+
+- 宿主识别游戏窗口后启动同用户的 `gameplay-sleep-watch.sh`。先看到屏幕开启或附件模式，再连续约 15 秒读到 `CD_displayState=0`，并检查动力电路关闭、驻车制动施加、无相反的挡位或运动读数，才会请求关闭该游戏。仅锁屏、从关屏状态启动、切应用都不会触发。此判断仅用于退出，不授权全屏。
+- 请求前尝试将当前 `SaveData.Nuts` 复制并校验到 `home/.gameplay-backup/SaveData.Nuts`（保留一份）。备份失败会记录日志，仍尝试正常退出。保留 Steam 用于云同步；不会强杀进程，也不阻止车辆休眠。关屏不是系统休眠通知，游戏可能等待确认或被系统提前冻结，重要进度请手动退出并确认同步。
+- 只在看到游戏时启动观察脚本，游戏或宿主退出后脚本结束。日志中 `game_close_requested` 仅表示已发出关闭请求，不代表游戏已退出或云同步完成。
 
 ### 5.4 管理与删除已安装游戏
 
@@ -113,6 +120,17 @@ sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
   /mnt/steam/steam_verify/bin/gameplay-storage.sh delete <APPID> --yes   # 确认删除
   ```
   内置安全校验：仅允许删除 `steamapps/common/<installdir>` 内的目录与清单，拒绝路径穿越、越界软链；默认保护 `228980`（Steamworks 运行库）。
+
+### 5.5 全屏画质与性能 HUD
+
+- 侧栏顶部 `[ Full: … ]` 可循环选择全屏画质。以 `1920×1200` 视口为例：**流畅** `1152×720`、**均衡（默认）** `1280×800`、**清晰** `1440×900`，按视口比例渲染，再由 Gamescope FSR 1.0 放大。复杂关卡掉帧时先选流畅，不保证所有关卡都能达到 60 FPS。
+- `[ HUD ]` 在游戏右上角显示最近的 Gamescope 合成帧率（`Display FPS`，不是游戏引擎 FPS）、渲染分辨率、CPU/GPU 使用率与温度、系统内存、显存和 GTT。每秒刷新，不拦截触摸；缺失指标显示 `--`。
+- 可从车机终端设置：`printf 'debug on\n' | socat - UNIX-CONNECT:/tmp/gameplay-tesla.sock`。关闭用 `debug off`；切档用 `quality smooth`、`quality balanced` 或 `quality sharp`。全屏没有工具栏，可在进入全屏前设置或用上述命令。
+
+### 5.6 窗口与音频恢复
+
+- 游戏中用 `[ Overlay ]` 切换 Steam 浮层；没有游戏运行时，`[ Close Chat ]` 尝试关闭当前获得焦点的好友或聊天窗口。
+- GamePlay 插件还未加载或主界面掉线时，音频守护会释放 GamePlay 自己的音频通道，避免只听见声音。
 
 ## 6. 卸载与回滚
 

@@ -162,6 +162,14 @@ cmd_launch() {
   if [ ! -S "/tmp/.X11-unix/X$n" ]; then
     echo "ERROR: Steam display $GS_DISP is unavailable" >&2; exit 1
   fi
+  set -- "$appid"
+  if [ "$appid" = 1426210 ]; then
+    # UE4 launch flags, passed through Steam without editing saves/settings.
+    case "${GPT_ITT_RENDER_SIZE:-}" in
+      1152x720|1280x800|1440x900|1152x624|1280x694|1440x780)
+        set -- "$appid" -windowed "-ResX=${GPT_ITT_RENDER_SIZE%x*}" "-ResY=${GPT_ITT_RENDER_SIZE#*x}" ;;
+    esac
+  fi
   if [ "$(id -u)" -eq 0 ] && [ -x /mnt/steam/runtime/bin/run_as_tesla ]; then
     exec /mnt/steam/runtime/bin/run_as_tesla env \
       DISPLAY="$GS_DISP" \
@@ -170,7 +178,7 @@ cmd_launch() {
       WINEARCH=win64 \
       WINEDEBUG=-all,+err \
       PATH="$RUNTIME_BASE/wine-11.0/bin:$PATH" \
-      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$appid"
+      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$@"
   else
     exec env \
       DISPLAY="$GS_DISP" \
@@ -179,7 +187,7 @@ cmd_launch() {
       WINEARCH=win64 \
       WINEDEBUG=-all,+err \
       PATH="$RUNTIME_BASE/wine-11.0/bin:$PATH" \
-      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$appid"
+      "$RUNTIME_BASE/wine-11.0/bin/wine" "$RUNTIME_BASE/steam/steam.exe" -applaunch "$@"
   fi
 }
 

@@ -25,7 +25,7 @@ cat > "$work/pw-link" <<'EOF'
 #!/bin/sh
 cd "$XDG_RUNTIME_DIR"
 read -r n < tick
-if [ "$n" -lt 2 ]; then
+if [ "$n" -lt "${LINK_TICKS:-2}" ]; then
     echo "${SINK}:playback_1"
     echo '  |<- alsa_playback.wine-preloader:output_1'
 fi
@@ -52,3 +52,25 @@ check malformed games 0 ''
 check free games 1 'enable '
 check free mediaserver 0 ''
 check gameplay games 0 'disable '
+
+export GPT_AUDIO_REQUIRE_VIEW=1
+export GP_TEST_PID=$$ GP_REAL_AWK=$(command -v awk)
+cat > "$work/pgrep" <<'EOF'
+#!/bin/sh
+read -r n < "$XDG_RUNTIME_DIR/tick"
+case "$VIEW:$n" in missing:*|restart:1) exit 1 ;; esac
+printf '%s\n' "$GP_TEST_PID"
+EOF
+cat > "$work/readlink" <<'EOF'
+#!/bin/sh
+[ "$1" = "/proc/$GP_TEST_PID/exe" ] && echo /usr/tesla/UI/bin/QtCar
+EOF
+cat > "$work/awk" <<'EOF'
+#!/bin/sh
+if [ "${2:-}" = "/proc/$GP_TEST_PID/maps" ]; then exit 0; fi
+exec "$GP_REAL_AWK" "$@"
+EOF
+chmod +x "$work/pgrep" "$work/readlink" "$work/awk"
+VIEW=missing check free games 0 ''
+VIEW=missing check gameplay games 0 'disable '
+VIEW=restart LINK_TICKS=4 check free games 0 'enable disable enable disable '
