@@ -11,6 +11,15 @@ int main(void) {
     CHECK(w == 1280 && h == 694);
     gpt_render_mode(GPT_QUALITY_SHARP, 1920, 1200, &w, &h);
     CHECK(w == 1440 && h == 900);
+    gpt_render_mode(GPT_QUALITY_NATIVE, 1920, 1200, &w, &h);
+    CHECK(w == 1920 && h == 1200);
+    gpt_render_mode(GPT_QUALITY_NATIVE, 1920, 1040, &w, &h);
+    CHECK(w == 1920 && h == 1040);
+    CHECK(gpt_dxvk_buffer("info:    Buffer size:     1180x972\r\ninfo:    Buffer size:     1440x900\n"
+                          "info:    Buffer size:     1920x1200", &w, &h));
+    CHECK(w == 1440 && h == 900);
+    CHECK(!gpt_dxvk_buffer("info: Buffer size: 0x0\ninfo: Buffer size: 99999x900\n"
+                           "info: Buffer size: 1280x800bad\ninfo: Buffer size: 1440x\n", &w, &h));
 
     gpt_cpu_sample_t prev, cur;
     CHECK(gpt_parse_cpu("cpu  20 5 20 35 10 5 5 0 3 5\n", &prev));

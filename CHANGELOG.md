@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## v0.5.5 (2026-12-31)
+
+### 全屏、弹窗与启动修复
+- **全屏 ↔ 侧屏切换去撕裂**：抽取 `calc_gs_geometry()` 与 `request_gs_mode()`，切换视口前先下发 `GAMESCOPE_XWAYLAND_MODE_CONTROL` / FSR 并等待嵌套显示尺寸就绪、同步调整目标窗口尺寸，再按匹配比例执行 1px 抖动与 `XSync`。
+- **Steam 弹窗触控与关闭**：
+  - `map_to_gs()` 新增 `find_top_steam_popup()`，针对被 `gamescope` 等比放大的 secondary Steam 弹窗（如 `ShowLaunchOption`）按原生窗口几何映射点击，并用 `touch_target_win` 保持弹窗置顶，避免抬手时被主 `"Steam"` 窗口盖住。
+  - `Close Chat` 移除硬编码标题限制，改为从顶层向下扫描可见 `steamwebhelper.exe` 弹窗（排除 `"Steam"` 与系统/错误窗口）。
+- **CommonRedist 兼容性**：`scripts/gameplay-session.sh` 补充预置 `vcredist 2022` `14.52.37025.0`（`x64`/`x86` 及 `Wow6432Node`），避免新下载游戏在纯 64 位内核下卡死于 `RunningInstallScript`（实车已验证《情感反诈模拟器》）。
+- **会话清理与文档**：`stop_session()` 重置 `touch_target_win`；补充记录车机 `chpst -u tesla` / `sudo -u tesla` 丢弃附加组导致 PipeWire/手柄不可用的注意事项，以及该版 `gamescope` 运行中上调画质档位可能保留旧缩放比例的已知限制。
+
+### 既有 v0.5.5 开发项
+- 《双人成行》新增 Library → Full 启动入口，确认全屏及嵌套显示尺寸后传递 UE4 分辨率参数。新增 Native 原生档，不请求 FSR。
+- HUD 和 `quality status` 分开报告目标、Gamescope、DXVK 交换链、视口和 FSR 反馈。分辨率不匹配时提示，不自动重启游戏。
+- 新增 `gameplay_park.h` / `gameplay-ui-recover.sh` 及其离线单元测试。
+
 ## v0.5.4 (2026-12-29)
 
 ### 会话与存档

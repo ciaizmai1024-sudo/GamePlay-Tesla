@@ -8,11 +8,30 @@
 
 // Keep the aspect ratio of the actual fullscreen viewport (older plugins
 // expose 1920x1040; newer ones can expose 1920x1200). Side panel is unchanged.
-typedef enum { GPT_QUALITY_SMOOTH, GPT_QUALITY_BALANCED, GPT_QUALITY_SHARP } gpt_quality_t;
+typedef enum { GPT_QUALITY_SMOOTH, GPT_QUALITY_BALANCED, GPT_QUALITY_SHARP,
+               GPT_QUALITY_NATIVE, GPT_QUALITY_COUNT } gpt_quality_t;
 static inline void gpt_render_mode(gpt_quality_t quality, int w, int h, int *rw, int *rh) {
     const int widths[] = {1152, 1280, 1440};
+    if (quality == GPT_QUALITY_NATIVE) { *rw = w; *rh = h; return; }
     *rw = widths[quality];
     *rh = ((h * *rw + w) / (2 * w)) * 2; // even pixel height
+}
+
+// DXVK reports the presentation backbuffer, not the engine's internal scale.
+// Ignore truncated lines, including the final write still in progress.
+static inline int gpt_dxvk_buffer(const char *text, int *w, int *h) {
+    int found = 0;
+    for (const char *e; (e = strchr(text, '\n')); text = e + 1) {
+        int x, y, used = 0;
+        if (e - text < 20 || e - text > 100 || strncmp(text, "info:", 5)) continue;
+        char line[101];
+        memcpy(line, text, e - text);
+        line[e - text] = 0;
+        if (sscanf(line, "info: Buffer size: %5dx%5d %n", &x, &y, &used) != 2 ||
+            !used || line[used] || x < 320 || y < 200 || x > 16384 || y > 16384) continue;
+        *w = x; *h = y; found = 1;
+    }
+    return found;
 }
 
 typedef struct { uint64_t total, idle; } gpt_cpu_sample_t;

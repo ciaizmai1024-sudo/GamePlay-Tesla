@@ -13,9 +13,11 @@ esac
 "${CC:-gcc}" -std=gnu11 "${flags[@]}" tests/test_steam_acf.c -o "$work/acf"
 "${CC:-gcc}" -std=gnu11 "${flags[@]}" tests/test_steam_overlay.c -o "$work/overlay"
 "${CXX:-g++}" -std=c++17 "${flags[@]}" tests/test_gameplay_layout.cpp -o "$work/layout"
+"${CXX:-g++}" -std=c++17 "${flags[@]}" tests/test_gameplay_park.cpp -o "$work/park"
 "$work/acf"
 "$work/overlay"
 "$work/layout"
+"$work/park"
 for script in scripts/gameplay-storage.sh scripts/gameplay-uninstall.sh; do sh -n "$script"; done
 sh -n scripts/gameplay-sleep-watch.sh
 sh tests/test_sleep_watch.sh "$PWD/scripts/gameplay-sleep-watch.sh"

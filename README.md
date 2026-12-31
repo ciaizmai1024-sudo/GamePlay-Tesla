@@ -4,7 +4,7 @@
 
 <h1 align="center">GamePlay-Tesla</h1>
 
-<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.4</strong></p>
+<p align="center">面向 AMD 车机的独立纯 64 位本地游戏运行平台（Wine 11.0 WoW64 + DXVK 3.2.1 + gamescope FSR 1.0）· <strong>v0.5.5</strong></p>
 
 <p align="center">
   <a href="#功能特性">功能</a> ·
@@ -28,7 +28,7 @@
 
 ## 功能特性
 
-- **独立应用栏入口（`GamePlayView`）**：基于 `tmpfs`（`/usr/tesla/UI/apps/GamePlayView/`）注册，独立于 `AllPlayView`，不修改原厂 `rootfs`、不设开机自启；加载前校验宿主 GNU Build ID。
+- **独立应用栏入口（`GamePlayView`）**：提供独立视图包，需平台应用管理器负责注册和加载，安装本身不会添加 Dock 图标，不修改原厂 `rootfs`、不设开机自启；加载前校验宿主 GNU Build ID。
 - **侧屏 / 全屏 / 关闭**：
   - 点击图标**默认以 `1180×1020` 侧屏打开**（保留原厂顶栏与底栏）；
   - 驻车 P 档确认后可切换 **`1920×1200` 无黑边沉浸全屏**（支持双指捏合退出手势及 `gamescope` FSR 1.0 缩放）；
@@ -67,8 +67,9 @@ cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release \
   -DGPT_BUILD_LAUNCHER=ON -DGPT_BUILD_GAMEVIEW=ON
 cmake --build build/release -j && cmake --install build/release --prefix dist/gameplay-tesla
 
-# 3. 在已具备 root 权限且安全停放（P 档）的车机上安装到 tmpfs（可选创建 64GB 稀疏游戏盘）
-sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
+# 3. 驻车后在已有 GamePlay 运行目录的车机上安装，检查宿主加载情况
+./dist/gameplay-tesla/scripts/gameplay-install.sh
+/mnt/steam/steam_verify/bin/gameplay-ui-recover.sh --status
 
 # 4. 自动卸载和磁盘清除暂时停用，避免误伤共享服务或丢失存档。
 # 先正常退出并备份游戏数据，使用受支持的卸载和存储管理方式。
@@ -83,10 +84,10 @@ GamePlay-Tesla/
 ├── cmake/gameview/                    # 纯数值互操作 Build-ID/偏移参考配置
 ├── src/
 │   ├── diagnostics/                   # Phase 1 只读兼容性诊断工具
-│   ├── gameview/                      # GamePlayView QtCar 插件、layout 策略与 tmpfs 注册器
+│   ├── gameview/                      # GamePlayView QtCar 插件、layout 策略与应用资源
 │   └── launcher/                      # gameplay-host 原生 X11 宿主机与 safe ACF 解析器
 ├── scripts/
-│   ├── gameplay-install.sh            # root-only tmpfs 安装与图标注册
+│   ├── gameplay-install.sh            # 运行文件安装与视图包暂存
 │   ├── gameplay-uninstall.sh          # 保守退出保护（不自动卸载或清除磁盘）
 │   ├── gameplay-session.sh            # 统一 gamescope :1 Steam 登录/全屏 FSR 会话
 │   ├── gameplay-audio.sh              # 独立 ROLE_GAME 游戏音频通道守护

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(GamePlay-Tesla VERSION 0.5.4 LANGUAGES C CXX)
+project(GamePlay-Tesla VERSION 0.5.5 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -9,7 +9,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 option(GPT_BUILD_DIAGNOSTICS "Build Phase 1 read-only diagnostic tool" ON)
 option(GPT_BUILD_LAUNCHER "Build native X11 GamePlay host & Steam library manager" ON)
-option(GPT_BUILD_GAMEVIEW "Build QtCar GamePlayView plugin & app-bar registrar (requires QT4_INCLUDE)" OFF)
+option(GPT_BUILD_GAMEVIEW "Build GamePlayView package for platform-managed installation (requires QT4_INCLUDE)" OFF)
 option(GPT_BUILD_BENCHMARKS_VULKAN "Build native Vulkan benchmark" OFF)
 option(BUILD_TESTING "Build local tests" ON)
 
@@ -19,6 +19,9 @@ endif()
 
 if(GPT_BUILD_LAUNCHER AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/launcher/CMakeLists.txt")
     add_subdirectory(src/launcher)
+    install(PROGRAMS scripts/gameplay-storage.sh scripts/gameplay-session.sh scripts/gameplay-audio.sh
+        scripts/gameplay-sleep-watch.sh scripts/gameplay-ui-recover.sh scripts/gameplay-uninstall.sh
+        scripts/gameplay-gamepad.sh DESTINATION scripts)
 endif()
 
 if(GPT_BUILD_GAMEVIEW AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/gameview/CMakeLists.txt")

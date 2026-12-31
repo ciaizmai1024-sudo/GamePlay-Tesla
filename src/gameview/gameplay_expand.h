@@ -4,6 +4,8 @@
 // - Loads libX11 lazily via dlopen/dlsym so libGamePlayView.so adds zero extra DT_NEEDED entries.
 // - Parked fullscreen fills the center display below blind-spot/vital popups.
 #include "gameplay_pinch.h"
+#include "gameplay_park.h"
+#include <cmath>
 
 #include "gameplay_protocol.h"
 #include <QtCore/QCoreApplication>
@@ -51,6 +53,8 @@ class AppView;
 class CenterDisplay : public DisplayView {
 public:
     void maximizeAppWindow(const QString &, bool);
+    void setAppFullScreenMode(bool);
+    bool fullScreenAppModeEngaged() const;
 };
 
 class AppViewManagerCoriander {
@@ -66,6 +70,8 @@ public:
 };
 
 class ShiftStateDataValueDataHolder;
+class BoolDataValueHolder;
+template<class T, QVariant::Type, T (QVariant::*)(bool *) const> class DataValueRealData;
 template<class T> class TypedDataValue {
 public:
     QVariant variant() const;
@@ -255,6 +261,7 @@ public:
     ~NativeController() override {
         if (presented_ && !QCoreApplication::closingDown()) {
             restore_view(false);
+            leave_native_fullscreen();
         }
     }
 
@@ -301,13 +308,18 @@ protected:
         bool allowed = app_window()->appIsAllowed();
         bool gear_valid = VehicleUtils::isGearValid();
         bool reversing = gear_valid && VehicleUtils::isGearReverse();
-        bool parked = gear_valid && is_park_gear();
+        const GearSample gear = read_gear(gear_valid);
+        const LiveFlag rail = gear_valid ? LiveFlag::Missing : drive_rail();
+        const LiveFlag brake = gear_valid ? LiveFlag::Missing : park_brake();
+        bool parked = park_gate_.update(gear, rail, brake, read_motion());
 
         if (!state_initialized_) {
             publish_state();
         }
 
         if (presented_ && (!is_active || !allowed || reversing || !parked ||
+                           immersive_center_.data() != reinterpret_cast<QObject *>(theCenterDisplay) ||
+                           !theCenterDisplay->fullScreenAppModeEngaged() ||
                            !x11_.owner(x11_.dpy, x11_.touch_atom))) {
             std::fprintf(stderr,
                          "GamePlayView: safety restore (active=%d allowed=%d rev=%d parked=%d)\n",
@@ -332,8 +344,9 @@ protected:
                 !x11_.owner(x11_.dpy, x11_.touch_atom)) {
                 if (want_full != last_denied_mode_) {
                     std::fprintf(stderr,
-                                 "GamePlayView: expand denied (active=%d allowed=%d rev=%d parked=%d)\n",
-                                 is_active ? 1 : 0, allowed ? 1 : 0, reversing ? 1 : 0, parked ? 1 : 0);
+                                 "GamePlayView: expand denied (active=%d allowed=%d rev=%d parked=%d gear_valid=%d rail=%d brake=%d)\n",
+                                 is_active ? 1 : 0, allowed ? 1 : 0, reversing ? 1 : 0, parked ? 1 : 0,
+                                 gear_valid ? 1 : 0, int(rail), int(brake));
                     std::fflush(stderr);
                     last_denied_mode_ = want_full;
                 }
@@ -356,12 +369,44 @@ private:
         return reinterpret_cast<AppWindow *>(app_obj_.data());
     }
 
-    static bool is_park_gear() {
+    static GearSample read_gear(bool valid) {
+        if (!valid) return GearSample::Missing;
         using ShiftView = TypedDataValue<ShiftStateDataValueDataHolder>;
         const QVariant shift = reinterpret_cast<const ShiftView *>(&VAPI_shiftState)->variant();
         bool ok = false;
         int code = shift.toInt(&ok);
-        return ok && code == 1;
+        if (!ok || code < 1 || code > 4) return GearSample::Unreadable;
+        return code == 1 ? GearSample::Park : GearSample::Other;
+    }
+
+    // Read-only QtCar values; LoadPlugin already checks the host ABI before a
+    // controller can call these. No symbol or a nonmatching type fails closed.
+    static LiveFlag read_bool(const QObject *object) {
+        if (!object || !object->inherits("BoolDataValue")) return LiveFlag::Missing;
+        const QVariant v = reinterpret_cast<const TypedDataValue<BoolDataValueHolder> *>(object)->variant();
+        if (v.type() != QVariant::Bool || v.isNull()) return LiveFlag::Missing;
+        return v.toBool() ? LiveFlag::On : LiveFlag::Off;
+    }
+
+    static LiveFlag drive_rail() {
+        static const auto *value = static_cast<const QObject *>(dlsym(RTLD_DEFAULT, "VAPI_driveRailOn"));
+        return read_bool(value);
+    }
+
+    static LiveFlag park_brake() {
+        static const auto *value = static_cast<const QObject *>(dlsym(RTLD_DEFAULT, "VAPI_parkBrakeApplied"));
+        return read_bool(value);
+    }
+
+    static MotionSample read_motion() {
+        static const auto *value = static_cast<const QObject *>(dlsym(RTLD_DEFAULT, "VAPI_vehicleSpeed"));
+        if (!value || !value->inherits("RealDataValue")) return MotionSample::Missing;
+        using SpeedView = TypedDataValue<DataValueRealData<double, QVariant::Double, &QVariant::toDouble>>;
+        const QVariant sample = reinterpret_cast<const SpeedView *>(value)->variant();
+        bool ok = false;
+        double speed = sample.type() == QVariant::Double ? sample.toDouble(&ok) : 0;
+        if (!ok || sample.isNull() || !std::isfinite(speed)) return MotionSample::Missing;
+        return speed == 0 ? MotionSample::Stopped : MotionSample::Moving;
     }
 
     bool bind_touch() {
@@ -480,6 +525,12 @@ private:
 
     void expand_view() {
         if (!view_ || !app_obj_ || !theCenterDisplay || presented_) return;
+        // Do not take over a fullscreen mode owned by another native app.
+        if (theCenterDisplay->fullScreenAppModeEngaged()) {
+            std::fputs("GamePlayView: native fullscreen already owned; staying in side panel\n", stderr);
+            x11_.write_mode(0);
+            return;
+        }
         cancel_touch();
         QSize cur = app_window()->contentRect().size();
         if (cur.isValid() && cur.width() > 0 && cur.height() > 0 && cur.width() <= GPT_SIDE_WIDTH) {
@@ -496,10 +547,21 @@ private:
             restore_view(true);
             return;
         }
+        immersive_center_ = reinterpret_cast<QObject *>(theCenterDisplay);
+        // Hide ordinary chrome through QtCar's native application mode.
+        // The view stays beneath the host's safety and popup layers.
+        theCenterDisplay->setAppFullScreenMode(true);
         view_->show(true);
         std::fprintf(stderr, "GamePlayView: expanded to 0,%d %dx%d\n",
                      GPT_TOP_BAR_HEIGHT, GPT_FULL_WIDTH, GPT_FULL_PANEL_HEIGHT);
         std::fflush(stderr);
+    }
+
+    void leave_native_fullscreen() {
+        const bool owned = immersive_center_ && immersive_center_.data() == reinterpret_cast<QObject *>(theCenterDisplay);
+        immersive_center_ = nullptr;
+        if (owned && theCenterDisplay->fullScreenAppModeEngaged())
+            theCenterDisplay->setAppFullScreenMode(false);
     }
 
     void restore_view(bool sync_prop) {
@@ -513,6 +575,7 @@ private:
         view_->autoResizeToParent(QRectF(0.0, 0.0, 100.0, 100.0));
         view_->show(true);
         presented_ = false;
+        leave_native_fullscreen();
         pinch_ = ExitPinch{};
         exit_requested_ = false;
         if (theCenterDisplay && app_window()->contentRect().width() > GPT_SIDE_WIDTH) {
@@ -531,7 +594,8 @@ private:
         if (target_h <= 0) target_h = GPT_SIDE_HEIGHT;
         if (presented_) {
             const QRect r = view_->relativePositionRect(theCenterDisplay);
-            if (!r.isValid() || r.width() < GPT_FULL_WIDTH) return;
+            if (!immersive_center_ || !theCenterDisplay->fullScreenAppModeEngaged() ||
+                r != QRect(0, GPT_TOP_BAR_HEIGHT, GPT_FULL_WIDTH, GPT_FULL_PANEL_HEIGHT)) return;
         } else if (app_obj_) {
             const QRect r = view_->relativePositionRect(app_window());
             if (r.isValid() && r.width() > GPT_SIDE_WIDTH) return;
@@ -552,9 +616,11 @@ private:
     const QString name_ = QString::fromLatin1(GPT_APP_NAME);
     QPointer<QObject> app_obj_;
     QPointer<QObject> view_obj_;
+    QPointer<QObject> immersive_center_;
     DisplayView *view_ = nullptr;
     QSize restore_size_{GPT_SIDE_WIDTH, GPT_SIDE_HEIGHT};
     ExitPinch pinch_;
+    ParkGate park_gate_;
     bool exit_requested_ = false;
     bool presented_ = false;
     bool state_initialized_ = false;

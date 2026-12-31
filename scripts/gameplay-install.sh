@@ -1,90 +1,46 @@
-#!/usr/bin/env sh
-# Root-only temporary tmpfs installer & registrar for GamePlayView.
-# - Does NOT modify rootfs, kernel, boot chain, OTA, geofence, or AllPlayView.
-# - Does NOT install autostart by default; reboot cleanly restores stock state.
+#!/bin/sh
+# Stage a self-contained bundle for a platform-managed installation. Never write
+# to the factory application tree or change vehicle startup/security settings.
 set -eu
-
-if [ "$(id -u)" -ne 0 ]; then
-  echo "ERROR: gameplay-install.sh requires root privileges." >&2
-  exit 1
+src=${1:-$(cd "$(dirname "$0")/.." && pwd -P)}
+base=/mnt/steam/steam_verify
+if [ "${GPT_REGISTER:-0}" != 0 ] || [ "${GPT_INIT_DISK_GB:-0}" != 0 ]; then
+    echo 'Registration and disk initialization are not installation actions.' >&2
+    exit 2
 fi
-
-ARCH=$(uname -m)
-if [ "$ARCH" != "x86_64" ]; then
-  echo "ERROR: unsupported architecture '$ARCH' (x86_64 required)." >&2
-  exit 1
-fi
-
-SRC_DIR="${1:-$(cd "$(dirname "$0")/.." && pwd -P)}"
-APPS_DST="/usr/tesla/UI/apps/GamePlayView"
-INJECT_DST="/tmp/gameplay-tesla/inject"
-BIN_DST="/mnt/steam/steam_verify/bin"
-INIT_DISK_GB="${GPT_INIT_DISK_GB:-0}"
-REGISTER_NOW="${GPT_REGISTER:-1}"
-SCHEDULE_OFF="${GPT_SCHEDULE_OFFSET:-}"
-DLOPEN_OFF="${GPT_LIBC_DLOPEN_OFFSET:-0x8f720}"
-
-[ -f "$SRC_DIR/apps/GamePlayView/libGamePlayView.so" ] || {
-  echo "ERROR: missing $SRC_DIR/apps/GamePlayView/libGamePlayView.so (build with -DGPT_BUILD_GAMEVIEW=ON first)" >&2
-  exit 1
+[ "$(uname -m)" = x86_64 ] && grep -q ' /mnt/steam ext4 rw,' /proc/mounts || {
+    echo 'Expected the mounted x86_64 GamePlay runtime' >&2; exit 1;
 }
-
-if ! grep -q " /usr/tesla/UI/apps tmpfs " /proc/mounts 2>/dev/null; then
-  echo "WARNING: /usr/tesla/UI/apps is not mounted as tmpfs; aborting to avoid touching rootfs." >&2
-  exit 1
-fi
-
-mkdir -p "$APPS_DST" "$INJECT_DST" "$BIN_DST"
-cp -f "$SRC_DIR/apps/GamePlayView/libGamePlayView.so" "$APPS_DST/libGamePlayView.so"
-cp -f "$SRC_DIR/apps/GamePlayView/app.conf" "$APPS_DST/app.conf"
-cp -f "$SRC_DIR/apps/GamePlayView/gameplay.png" "$APPS_DST/gameplay.png"
-chmod 755 "$APPS_DST/libGamePlayView.so"
-chmod 644 "$APPS_DST/app.conf" "$APPS_DST/gameplay.png"
-
-for f in gameplay_sched4.so gameplay_ptrace_call; do
-  if [ -f "$SRC_DIR/inject/$f" ]; then
-    cp -f "$SRC_DIR/inject/$f" "$INJECT_DST/$f"
-    chmod 755 "$INJECT_DST/$f"
-  fi
+[ -d "$base" ] && [ ! -L "$base" ] && [ -w "$base" ] || exit 1
+for dir in bin apps apps/GamePlayView; do
+    [ ! -L "$base/$dir" ] || exit 1
 done
-[ -f "$SRC_DIR/inject/gameplay_sched4.so" ] && cp -f "$SRC_DIR/inject/gameplay_sched4.so" "$APPS_DST/gameplay_sched4.so"
-
-for f in gameplay-host; do
-  if [ -f "$SRC_DIR/bin/$f" ]; then
-    cp -f "$SRC_DIR/bin/$f" "$BIN_DST/$f"
-    chmod 755 "$BIN_DST/$f"
-  fi
+scripts='gameplay-storage.sh gameplay-session.sh gameplay-audio.sh gameplay-sleep-watch.sh gameplay-ui-recover.sh gameplay-uninstall.sh gameplay-gamepad.sh'
+for f in bin/gameplay-host apps/GamePlayView/libGamePlayView.so apps/GamePlayView/app.conf apps/GamePlayView/gameplay.png; do
+    [ -s "$src/$f" ] || { echo "Missing $f" >&2; exit 1; }
 done
-for s in gameplay-storage.sh gameplay-session.sh gameplay-audio.sh gameplay-sleep-watch.sh gameplay-uninstall.sh; do
-  if [ -f "$SRC_DIR/scripts/$s" ]; then
-    cp -f "$SRC_DIR/scripts/$s" "$BIN_DST/$s"
-    chmod 755 "$BIN_DST/$s"
-  fi
+for f in $scripts; do
+    [ -s "$src/scripts/$f" ] && sh -n "$src/scripts/$f" || exit 1
 done
-
-if [ "$INIT_DISK_GB" != "0" ] && [ -x "$BIN_DST/gameplay-storage.sh" ]; then
-  if [ ! -e "${GPT_GAMES_IMG:-/opt/games/usr/gameplay-games.img}" ]; then
-    "$BIN_DST/gameplay-storage.sh" init-disk "$INIT_DISK_GB"
-  fi
-  "$BIN_DST/gameplay-storage.sh" mount
+if pgrep -ix 'gameplay-host|gpt-host-x11|steam[.]exe|gamescope' >/dev/null; then
+    echo 'Exit the active session and finish cloud sync before updating.' >&2; exit 1
+else
+    [ "$?" -eq 1 ] || exit 1
 fi
-
-if [ "$REGISTER_NOW" = "1" ] && [ -x "$INJECT_DST/gameplay_ptrace_call" ] && [ -f "$APPS_DST/gameplay_sched4.so" ]; then
-  if [ -z "$SCHEDULE_OFF" ]; then
-    if command -v nm >/dev/null 2>&1; then
-      SCHEDULE_OFF=$(nm -D "$APPS_DST/gameplay_sched4.so" 2>/dev/null | awk '$3 == "gameplay_schedule" {print "0x" $1; exit}')
-    fi
-    [ -n "$SCHEDULE_OFF" ] || SCHEDULE_OFF="0x2790"
-  fi
-  QPID=$(pgrep -x QtCar | head -n 1 || true)
-  if [ -n "$QPID" ]; then
-    echo "Registering GamePlay icon into QtCar (pid=$QPID, sym=$SCHEDULE_OFF)..."
-    "$INJECT_DST/gameplay_ptrace_call" "$QPID" "$DLOPEN_OFF" "$APPS_DST/gameplay_sched4.so" "$SCHEDULE_OFF"
-  else
-    echo "QtCar not running; skipped live icon registration."
-  fi
-fi
-
-echo "GamePlay-Tesla installed to tmpfs ($APPS_DST)."
-echo "No rootfs changes or autostart were added."
-echo "Rollback: $BIN_DST/gameplay-uninstall.sh (or reboot)."
+umask 022
+mkdir -p "$base/bin" "$base/apps/GamePlayView"
+stage=$(mktemp -d "$base/.install.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+install_file() {
+    cp "$src/$1" "$stage/next"
+    chmod "$3" "$stage/next"
+    cmp -s "$src/$1" "$stage/next"
+    mv -fT "$stage/next" "$base/$2"
+}
+for f in app.conf gameplay.png libGamePlayView.so; do
+    install_file "apps/GamePlayView/$f" "apps/GamePlayView/$f" 644
+done
+for f in $scripts; do install_file "scripts/$f" "bin/$f" 755; done
+install_file bin/gameplay-host bin/gameplay-host 755
+echo "Runtime installed. View package staged at $base/apps/GamePlayView."
+echo 'Dock registration requires a supported platform app manager; no registration or autostart attempted.'

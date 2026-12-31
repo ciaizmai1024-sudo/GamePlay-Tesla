@@ -95,6 +95,9 @@ while :; do sleep 1; done
                 assert "OK tab=steam" in ipc("tab steam")
                 old, old_helper = wait_for(lambda: attached(1), "did not attach to fake nested display")
                 assert "park=1" in ipc("status")
+                assert "OK quality=native" in ipc("quality native")
+                assert "quality=native target=1180x972" in ipc("quality status")
+                assert "dxvk=--" in ipc("quality status")
                 assert "OK quality=sharp" in ipc("quality sharp")
                 assert "ERR invalid_quality" in ipc("quality unknown")
                 assert "OK debug=1" in ipc("debug on")
@@ -133,6 +136,12 @@ while :; do sleep 1; done
                 assert "OK pending=full" in ipc("mode full")
                 prop("STATE", "1920, 1040, 1")  # QtCar approves the next ordinary tap
                 wait_for(lambda: "mode=full" in ipc("status"), "QtCar acknowledgement was ignored")
+                for preset, size in [('smooth', '1152x624'), ('balanced', '1280x694'),
+                                     ('sharp', '1440x780'), ('native', '1920x1040')]:
+                    assert f'OK quality={preset}' in ipc(f'quality {preset}')
+                    report = ipc('quality status')
+                    assert f'target={size}' in report and 'view=1920x1040' in report, report
+                    assert 'result=matched' not in report, report
                 assert "OK pending=side" in ipc("mode side")
                 prop("STATE", "1180, 1020, 0")
                 wait_for(lambda: "mode=side" in ipc("status"), "QtCar did not restore side geometry")

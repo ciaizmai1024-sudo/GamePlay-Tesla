@@ -166,8 +166,8 @@ cmd_launch() {
   if [ "$appid" = 1426210 ]; then
     # UE4 launch flags, passed through Steam without editing saves/settings.
     case "${GPT_ITT_RENDER_SIZE:-}" in
-      1152x720|1280x800|1440x900|1152x624|1280x694|1440x780)
-        set -- "$appid" -windowed "-ResX=${GPT_ITT_RENDER_SIZE%x*}" "-ResY=${GPT_ITT_RENDER_SIZE#*x}" ;;
+      1152x720|1280x800|1440x900|1920x1200|1152x624|1280x694|1440x780|1920x1040)
+        set -- "$appid" -windowed -ForceRes "-ResX=${GPT_ITT_RENDER_SIZE%x*}" "-ResY=${GPT_ITT_RENDER_SIZE#*x}" ;;
     esac
   fi
   if [ "$(id -u)" -eq 0 ] && [ -x /mnt/steam/runtime/bin/run_as_tesla ]; then

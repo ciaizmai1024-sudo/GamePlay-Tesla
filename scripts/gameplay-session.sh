@@ -175,12 +175,16 @@ Windows Registry Editor Version 5.00
 "x86"=dword:00000001
 "x64 14.38.33135.0"=dword:00000001
 "x86 14.38.33135.0"=dword:00000001
+"x64 14.52.37025.0"=dword:00000001
+"x86 14.52.37025.0"=dword:00000001
 
 [HKEY_LOCAL_MACHINE\Software\Wow6432Node\Valve\Steam\Apps\CommonRedist\vcredist\2022]
 "x64"=dword:00000001
 "x86"=dword:00000001
 "x64 14.38.33135.0"=dword:00000001
 "x86 14.38.33135.0"=dword:00000001
+"x64 14.52.37025.0"=dword:00000001
+"x86 14.52.37025.0"=dword:00000001
 EOR
 "$BASE/wine-11.0/bin/wine" regedit /S "\$REDIST_REG" >/dev/null 2>&1 || true
 rm -f "$BASE/steam/steamapps/common/Steamworks Shared/runasadmin.vdf" 2>/dev/null || true

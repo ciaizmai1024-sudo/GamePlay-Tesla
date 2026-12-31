@@ -34,7 +34,7 @@ cmake --build build/host -j
 ctest --test-dir build/host --output-on-failure
 ```
 
-### 2.2 完整编译（含车机 `libGamePlayView.so` 与图标注册工具）
+### 2.2 完整编译（含 `libGamePlayView.so` 与宿主托管资源）
 
 你需要自行准备与车机固件 Qt 版本一致的 **Qt 4.8.7 Linux 头文件**（本仓库不提供 Qt 头文件）：
 
@@ -61,22 +61,19 @@ sudo sh /mnt/steam/steam_verify/bin/gameplay-storage.sh status
 
 > 若想复用现有 `/mnt/steam` 空间，也可通过环境变量 `GPT_STEAM_LIBRARY=/mnt/steam/steam_verify/steam` 指定库路径。
 
-## 4. 安装到车机（需 root，仅写入 `tmpfs`，不改 `rootfs`）
+## 4. 安装与宿主托管
 
-将 `dist/gameplay-tesla` 与 `scripts/` 传至车机临时目录后，以 `root` 执行：
+使用干净的安装目录。驻车、退出 Steam 并确认同步后，在已有可写 GamePlay 运行目录的环境执行：
 
 ```sh
-# 确认车辆安全停放（P 档）后再执行：
-sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
+./dist/gameplay-tesla/scripts/gameplay-install.sh
+/mnt/steam/steam_verify/bin/gameplay-ui-recover.sh --status
 ```
 
-脚本会：
-1. 检查 `root` 权限与 `x86_64` 架构；
-2. 检查 `/usr/tesla/UI/apps` 确认为 `tmpfs`（否则立即中止，绝不写入 `rootfs`）；
-3. 部署 `libGamePlayView.so`、`app.conf`、`gameplay.png` 至 `/usr/tesla/UI/apps/GamePlayView/`；
-4. 部署 `gameplay-host`、`gameplay-storage.sh`、`gameplay-session.sh`、`gameplay-uninstall.sh` 至 `/mnt/steam/steam_verify/bin/`；
-5. 调用 `gameplay_ptrace_call` + `gameplay_sched4.so` 在 `QtCar` 事件循环内注册 **GamePlay** 应用栏图标；
-6. **不添加任何开机自启**，重启车机自动恢复原厂状态。
+安装器只更新 `/mnt/steam/steam_verify/bin` 并把视图包放在 `apps/GamePlayView`，不写原厂目录、不重启 QtCar、不设开机自启。**安装不等于注册**。只有具备受支持注册能力的平台应用管理器才能接收视图包、加载视图并将图标加入 Dock。本仓库没有经过验证的 Tesla 注册接口。
+
+- `--status` 只读检查。`view=not-loaded` 表示原厂应用目录存在资源但视图未加载，`package-missing` 表示资源不齐，`unknown` 表示不可验证。`dock=unverified` 表示不能从库加载情况推断图标状态。
+- `--once` 由已授权的宿主在前台激活时以普通 `tesla` 会话用户调用；`--watch` 是可选的本次会话观察器，二者互斥。仅在已加载、前台、有效 P 挡、零车速、存储可用且没有其他会话时打开等待页，不启动 Steam。每次访问或主界面更换后最多尝试一次。观察器随系统停止后不会自行驻留或自启。
 
 ## 5. 使用说明
 
@@ -123,9 +120,11 @@ sudo GPT_INIT_DISK_GB=64 ./scripts/gameplay-install.sh ./dist/gameplay-tesla
 
 ### 5.5 全屏画质与性能 HUD
 
-- 侧栏顶部 `[ Full: … ]` 可循环选择全屏画质。以 `1920×1200` 视口为例：**流畅** `1152×720`、**均衡（默认）** `1280×800`、**清晰** `1440×900`，按视口比例渲染，再由 Gamescope FSR 1.0 放大。复杂关卡掉帧时先选流畅，不保证所有关卡都能达到 60 FPS。
+- 侧栏顶部 `[ Full: … ]` 可循环选择全屏画质。以 `1920×1200` 视口为例：**流畅** `1152×720`、**均衡（默认）** `1280×800`、**清晰** `1440×900`、**原生** `1920×1200`。前三档请求 Gamescope FSR 1.0，原生档不请求放大。复杂关卡掉帧时先选流畅，不保证所有关卡都能达到 60 FPS。
+- 驻车并登录 Steam，在侧栏选档，再点 `[ Library ]` → 《双人成行》旁的 `[ Full: 档位 ]`。先等全屏和 Gamescope 尺寸确认，再向 Steam 传递窗口和分辨率参数，超时取消。普通侧栏 `[ Play ]` 不强制全屏尺寸；从 Steam 自身启动不经过本工具的参数设置。
+- `Target` 是目标尺寸，`GS` 是嵌套显示，`DXVK` 是最近的游戏交换链缓冲区（不等同于引擎内部渲染尺寸），`View` 是宿主视口。`matched` 表示 GS 与 DXVK 都匹配目标；`unverified` 表示缺少游戏数据。`mismatch` 时先正常退出游戏、等云同步，再用 `[ Full: 档位 ]` 重开。`FSR --` 表示没有反馈。终端可用 `printf 'quality status\n' | socat - UNIX-CONNECT:/tmp/gameplay-tesla.sock` 查看。
 - `[ HUD ]` 在游戏右上角显示最近的 Gamescope 合成帧率（`Display FPS`，不是游戏引擎 FPS）、渲染分辨率、CPU/GPU 使用率与温度、系统内存、显存和 GTT。每秒刷新，不拦截触摸；缺失指标显示 `--`。
-- 可从车机终端设置：`printf 'debug on\n' | socat - UNIX-CONNECT:/tmp/gameplay-tesla.sock`。关闭用 `debug off`；切档用 `quality smooth`、`quality balanced` 或 `quality sharp`。全屏没有工具栏，可在进入全屏前设置或用上述命令。
+- 可从车机终端设置：`printf 'debug on\n' | socat - UNIX-CONNECT:/tmp/gameplay-tesla.sock`。关闭用 `debug off`；切档用 `quality smooth`、`quality balanced` 或 `quality sharp` 或 `quality native`。全屏没有工具栏，可在进入全屏前设置或用上述命令。
 
 ### 5.6 窗口与音频恢复
 

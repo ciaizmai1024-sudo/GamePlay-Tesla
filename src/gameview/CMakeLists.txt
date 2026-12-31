@@ -44,26 +44,9 @@ set_target_properties(GamePlayView PROPERTIES
 configure_file("${PROJECT_SOURCE_DIR}/assets/app.conf" "${CMAKE_BINARY_DIR}/apps/GamePlayView/app.conf" COPYONLY)
 configure_file("${PROJECT_SOURCE_DIR}/assets/gameplay.png" "${CMAKE_BINARY_DIR}/apps/GamePlayView/gameplay.png" COPYONLY)
 
-add_library(gameplay_sched4 MODULE gameplay_sched4.cpp)
-target_include_directories(gameplay_sched4 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_include_directories(gameplay_sched4 SYSTEM PRIVATE "${QT4_INCLUDE}" "${QT4_INCLUDE}/QtCore")
-target_compile_options(gameplay_sched4 PRIVATE -Wall -Wextra -Wpedantic)
-set_target_properties(gameplay_sched4 PROPERTIES
-    PREFIX "" OUTPUT_NAME gameplay_sched4
-    CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/inject"
-)
-
-add_executable(gameplay_ptrace_call gameplay_ptrace_call.c)
-target_compile_options(gameplay_ptrace_call PRIVATE -Wall -Wextra -Wpedantic)
-set_target_properties(gameplay_ptrace_call PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/inject"
-)
-
+# Package view assets only. Registration belongs to the platform app manager.
 install(TARGETS GamePlayView LIBRARY DESTINATION apps/GamePlayView
     PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
 install(FILES "${PROJECT_SOURCE_DIR}/assets/app.conf" "${PROJECT_SOURCE_DIR}/assets/gameplay.png"
     DESTINATION apps/GamePlayView)
-install(TARGETS gameplay_sched4 LIBRARY DESTINATION inject
-    PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-install(TARGETS gameplay_ptrace_call RUNTIME DESTINATION inject)
+install(PROGRAMS "${PROJECT_SOURCE_DIR}/scripts/gameplay-install.sh" DESTINATION scripts)
